@@ -10,7 +10,7 @@
 Este dataset fue creado para cerrar la brecha de información empírica respecto a la exposición y riesgo de ciberseguridad que enfrentan las Pequeñas y Medianas Empresas (PYMES) en el estado de Colima, México, enfocándose en la infraestructura tecnológica crítica del sector agroindustrial y de distribución química. Proporciona series temporales agregadas (2021-2026) y perfiles geoespaciales a nivel municipal listos para tareas de pronóstico, planeación preventiva de ciberdefensa y formulación de políticas públicas de protección digital.
 
 ### ¿Quién creó el dataset y en nombre de qué entidad?
-El dataset fue diseñado, desarrollado y curado por **Diego Valenzuela Padilla**, como parte del proyecto de investigación y desarrollo *Observatorio de Infraestructura y Ciberseguridad para PYMES en Colima*.
+El dataset fue diseñado, desarrollado y curado por **Diego Vargas**, como parte del proyecto de investigación y desarrollo *Observatorio de Infraestructura y Ciberseguridad para PYMES en Colima*.
 
 ### ¿Quién financió la creación del dataset?
 El proyecto se desarrolló con fines académicos y de investigación abierta sin financiamiento comercial externo. Las consultas a fuentes gubernamentales primarias (NIST NVD, CISA KEV e INEGI DENUE) se efectuaron mediante niveles gratuitos y públicos autorizados.
@@ -163,7 +163,7 @@ El dataset se distribuye bajo la licencia internacional **Creative Commons Attri
 ## 7. Mantenimiento y Soporte (Maintenance)
 
 ### Responsable
-- **Mantenedor Principal:** Diego Valenzuela Padilla.
+- **Mantenedor Principal:** Diego Vargas.
 - **Repositorio Oficial:** `https://github.com/diegovpa10/auditoria-infraestructura-pymes`
 - **Ciclo de Actualización:** El pipeline de extracción y validación opera de forma continua y automatizada mediante GitHub Actions (`.github/workflows/extraer.yml`).
 - **Canal de Reporte:** A través de la pestaña de *Issues* del repositorio oficial de GitHub para discrepancias de esquema o anomalías de calidad.

@@ -160,6 +160,7 @@ def publicar_datasets(
 
     metadata = {
         "titulo": "Dataset Curado: Observatorio de Ciberseguridad e Infraestructura PYME de Colima",
+        "autor": "Diego Vargas",
         "version": "1.0.0",
         "fecha_publicacion_utc": ahora_utc,
         "licencia": {

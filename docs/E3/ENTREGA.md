@@ -49,12 +49,12 @@ El conjunto de datos final se encuentra curado y listo para distribución en [`d
 
 | Archivo Publicado | Formato | Tamaño | Hash SHA-256 de Integridad | Descripción de Contenido |
 | :--- | :---: | :---: | :--- | :--- |
-| `observatorio_pymes_ciberseguridad_colima.csv` | CSV | 98.9 KB | `cfe9ba3f9e145be90f3314bcfd824ced02c79a28eb331ae5b3610bef572688b3` | 366 filas $\times$ 27 columnas. Series temporales mensuales (2021-2026) con CVSS, KEV, atípicos y linaje. |
-| `observatorio_pymes_ciberseguridad_colima.parquet` | Parquet | 39.9 KB | `f3c6884eddfa105ae3ea4e18b8782a452ef75b31f79fdb78e1194fc6b63ca52f` | Versión binaria columnar Snappy de series temporales (reducción del 59.61 %). |
-| `observatorio_pymes_geoespacial_colima.csv` | CSV | 40.6 KB | `5aa9276073aaec46c1c3fca911ea1ebc41469e3881ca7b41940a0c64bb93cb3b` | 119 filas $\times$ 14 columnas. Directorio geoespacial anonimizado de PYMES químicas en Colima (Cero Datos Personales). |
-| `observatorio_pymes_geoespacial_colima.parquet` | Parquet | 17.4 KB | `0da5bada5347dfc2598380cf0eb312cb65882647c216c59b20759080c3e06180` | Versión binaria columnar Snappy del directorio geoespacial (reducción del 57.19 %). |
-| `observatorio_pymes_municipios_riesgo.csv` | CSV | 2.2 KB | `1f833690303798544d6789f81a17957e8aa62ffc7f078d145c1a7d65b169542a` | 10 filas $\times$ 12 columnas. Resumen municipal agregado de unidades económicas y concentración. |
-| `observatorio_pymes_municipios_riesgo.parquet` | Parquet | 9.8 KB | `2919683de9f41daeb01ebcfd6a59664da6b78eb23ca9b7ae2f58e9fbcf19d7a2` | Versión binaria columnar Snappy del resumen municipal. |
+| `observatorio_pymes_ciberseguridad_colima.csv` | CSV | 99.3 KB | `dda4e18b14ffb4ceec2d009544420d44961c791c4fe751fa0434799cfc5ddc0c` | 366 filas $\times$ 28 columnas. Series temporales mensuales (2021-2026) con CVSS, KEV, atípicos y linaje. |
+| `observatorio_pymes_ciberseguridad_colima.parquet` | Parquet | 39.9 KB | `f3c6884eddfa1d6a8520b2b6e7a8afd8ce2bff19b0d255e941b8db77f8352fee` | Versión binaria columnar Snappy de series temporales (reducción del 59.61 %). |
+| `observatorio_pymes_geoespacial_colima.csv` | CSV | 40.6 KB | `5db34eab163016c7bf0d0904cad20de492e3979d25f157590be47bf2e122a5d8` | 119 filas $\times$ 14 columnas. Directorio geoespacial anonimizado de PYMES químicas en Colima (Cero Datos Personales). |
+| `observatorio_pymes_geoespacial_colima.parquet` | Parquet | 17.4 KB | `0da5bada5347b5c6a9ceedef9d0e4d3d75d9eca14d35aa3edf5320b0d9a43ff7` | Versión binaria columnar Snappy del directorio geoespacial (reducción del 57.19 %). |
+| `observatorio_pymes_municipios_riesgo.csv` | CSV | 2.2 KB | `8807a8d77f2999c06deb922785b1886ddc334bab02087531cf77d21edf3d2194` | 10 filas $\times$ 13 columnas. Resumen municipal agregado de unidades económicas y concentración. |
+| `observatorio_pymes_municipios_riesgo.parquet` | Parquet | 9.8 KB | `2919683de9f41115d915ad344ee56bd211856f86a1474f37d0119f86f5053a67` | Versión binaria columnar Snappy del resumen municipal. |
 | `metadata.json` | JSON | 4.6 KB | Verificado | Catálogo estructurado de metadatos, esquemas, ventanas temporales, cobertura geográfica y licencias. |
 | `LICENSE.txt` | Texto | 827 B | Verificado | Texto legal íntegro de la licencia Creative Commons Attribution 4.0 International. |
 
