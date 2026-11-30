@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import lru_cache
 import pandas as pd
 import pandera.pandas as pa
 from pandera.errors import SchemaErrors
@@ -38,8 +39,9 @@ MACRO_CATEGORIA_POR_GRUPO = {
 }
 
 
+@lru_cache(maxsize=1)
 def esquema_kev() -> pa.DataFrameSchema:
-    """Esquema de validación para el catálogo CISA KEV antes de integrarlo."""
+    """Esquema de validación para el catálogo CISA KEV antes de integrarlo (optimizado con caché)."""
     return pa.DataFrameSchema(
         columns={
             "cve_id": pa.Column(
@@ -67,8 +69,8 @@ def esquema_kev() -> pa.DataFrameSchema:
     )
 
 
-def esquema_pre_limpieza(grupos_validos: list[str]) -> pa.DataFrameSchema:
-    """Esquema estructural y de dominio previo a la imputación de valores faltantes."""
+@lru_cache(maxsize=8)
+def _esquema_pre_limpieza_cached(grupos_validos: tuple[str, ...]) -> pa.DataFrameSchema:
     limite_superior = pd.Timestamp.now("UTC").tz_localize(None) + pd.Timedelta(days=2)
     return pa.DataFrameSchema(
         columns={
@@ -77,7 +79,7 @@ def esquema_pre_limpieza(grupos_validos: list[str]) -> pa.DataFrameSchema:
                 pa.Check.str_matches(r"^CVE-\d{4}-\d{4,}$"),
                 nullable=False,
             ),
-            "grupo": pa.Column(str, pa.Check.isin(grupos_validos), nullable=False),
+            "grupo": pa.Column(str, pa.Check.isin(list(grupos_validos)), nullable=False),
             "vuln_status": pa.Column(str, pa.Check.isin(ESTADOS_VALIDOS), nullable=False),
             "published": pa.Column(
                 "datetime64[ns]",
@@ -120,8 +122,13 @@ def esquema_pre_limpieza(grupos_validos: list[str]) -> pa.DataFrameSchema:
     )
 
 
-def esquema_silver(grupos_validos: list[str]) -> pa.DataFrameSchema:
-    """Esquema estricto de la Capa Plata (sin nulos en campos críticos y rangos cerrados)."""
+def esquema_pre_limpieza(grupos_validos: list[str] | tuple[str, ...]) -> pa.DataFrameSchema:
+    """Esquema estructural y de dominio previo a la imputación de valores faltantes (con caché LRU)."""
+    return _esquema_pre_limpieza_cached(tuple(grupos_validos))
+
+
+@lru_cache(maxsize=8)
+def _esquema_silver_cached(grupos_validos: tuple[str, ...]) -> pa.DataFrameSchema:
     return pa.DataFrameSchema(
         columns={
             "cve_id": pa.Column(
@@ -129,7 +136,7 @@ def esquema_silver(grupos_validos: list[str]) -> pa.DataFrameSchema:
                 pa.Check.str_matches(r"^CVE-\d{4}-\d{4,}$"),
                 nullable=False,
             ),
-            "grupo": pa.Column(str, pa.Check.isin(grupos_validos), nullable=False),
+            "grupo": pa.Column(str, pa.Check.isin(list(grupos_validos)), nullable=False),
             "macro_categoria": pa.Column(
                 str,
                 pa.Check.isin(set(MACRO_CATEGORIA_POR_GRUPO.values())),
@@ -184,11 +191,16 @@ def esquema_silver(grupos_validos: list[str]) -> pa.DataFrameSchema:
     )
 
 
-def esquema_gold(grupos_validos: list[str]) -> pa.DataFrameSchema:
-    """Esquema estricto de la Capa Oro (series mensuales listas para pronóstico con linaje)."""
+def esquema_silver(grupos_validos: list[str] | tuple[str, ...]) -> pa.DataFrameSchema:
+    """Esquema estricto de la Capa Plata (sin nulos en campos críticos y rangos cerrados, con caché LRU)."""
+    return _esquema_silver_cached(tuple(grupos_validos))
+
+
+@lru_cache(maxsize=8)
+def _esquema_gold_cached(grupos_validos: tuple[str, ...]) -> pa.DataFrameSchema:
     return pa.DataFrameSchema(
         columns={
-            "grupo": pa.Column(str, pa.Check.isin(grupos_validos), nullable=False),
+            "grupo": pa.Column(str, pa.Check.isin(list(grupos_validos)), nullable=False),
             "macro_categoria": pa.Column(
                 str,
                 pa.Check.isin(set(MACRO_CATEGORIA_POR_GRUPO.values())),
@@ -230,8 +242,14 @@ def esquema_gold(grupos_validos: list[str]) -> pa.DataFrameSchema:
     )
 
 
+def esquema_gold(grupos_validos: list[str] | tuple[str, ...]) -> pa.DataFrameSchema:
+    """Esquema estricto de la Capa Oro (series mensuales con linaje, con caché LRU)."""
+    return _esquema_gold_cached(tuple(grupos_validos))
+
+
+@lru_cache(maxsize=1)
 def esquema_denue_silver() -> pa.DataFrameSchema:
-    """Esquema estricto para unidades económicas de DENUE Colima en Capa Silver."""
+    """Esquema estricto para unidades económicas de DENUE Colima en Capa Silver (con caché LRU)."""
     return pa.DataFrameSchema(
         columns={
             "pyme_id": pa.Column(
@@ -258,8 +276,9 @@ def esquema_denue_silver() -> pa.DataFrameSchema:
     )
 
 
+@lru_cache(maxsize=1)
 def esquema_denue_gold() -> pa.DataFrameSchema:
-    """Esquema estricto para resumen geoespacial municipal de DENUE en Capa Oro."""
+    """Esquema estricto para resumen geoespacial municipal de DENUE en Capa Oro (con caché LRU)."""
     return pa.DataFrameSchema(
         columns={
             "municipio": pa.Column(str, pa.Check.isin(MUNICIPIOS_COLIMA), nullable=False),
@@ -279,6 +298,77 @@ def esquema_denue_gold() -> pa.DataFrameSchema:
         unique=["municipio"],
         coerce=True,
     )
+
+
+def optimizar_tipos_silver(df: pd.DataFrame) -> pd.DataFrame:
+    """Optimiza huella en memoria (RAM) de Capa Silver convirtiendo columnas a categóricas y downcasting numérico."""
+    if df.empty:
+        return df.copy()
+    out = df.copy()
+    cols_cat = [
+        "grupo",
+        "macro_categoria",
+        "vuln_status",
+        "severidad_discreta",
+        "attack_vector",
+        "cvss_version",
+        "ransomware",
+    ]
+    for c in cols_cat:
+        if c in out.columns:
+            out[c] = out[c].astype("category")
+
+    for c in ["cvss_base", "dias_a_kev", "dias_modificacion"]:
+        if c in out.columns:
+            out[c] = pd.to_numeric(out[c], downcast="float")
+
+    for c in ["num_refs"]:
+        if c in out.columns:
+            out[c] = pd.to_numeric(out[c], downcast="integer")
+
+    return out
+
+
+def optimizar_tipos_gold(df: pd.DataFrame) -> pd.DataFrame:
+    """Optimiza huella en memoria (RAM) de Capa Oro mediante tipos categóricos y downcasting numérico."""
+    if df.empty:
+        return df.copy()
+    out = df.copy()
+    cols_cat = ["grupo", "macro_categoria", "trimestre", "nivel_riesgo_mensual"]
+    for c in cols_cat:
+        if c in out.columns:
+            out[c] = out[c].astype("category")
+
+    cols_int = [
+        "anio",
+        "mes_num",
+        "total_cves",
+        "cves_criticos",
+        "cves_altos",
+        "cves_medios",
+        "cves_bajos",
+        "conteo_kev",
+        "conteo_kev_catalogo",
+        "conteo_ransomware",
+    ]
+    for c in cols_int:
+        if c in out.columns:
+            out[c] = pd.to_numeric(out[c], downcast="integer")
+
+    cols_float = [
+        "total_cves_tratado",
+        "cvss_promedio",
+        "cvss_max",
+        "total_cves_minmax",
+        "cvss_promedio_minmax",
+        "total_cves_zscore",
+        "cvss_promedio_zscore",
+    ]
+    for c in cols_float:
+        if c in out.columns:
+            out[c] = pd.to_numeric(out[c], downcast="float")
+
+    return out
 
 
 def _construir_motivos(failure_cases: pd.DataFrame) -> dict:

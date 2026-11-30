@@ -147,6 +147,8 @@ def ejecutar_pipeline_geo_silver(
 
     ruta_salida = silver / "denue_colima_quimicos.csv"
     validos.to_csv(ruta_salida, index=False, encoding="utf-8")
+    ruta_salida_parquet = silver / "denue_colima_quimicos.parquet"
+    validos.to_parquet(ruta_salida_parquet, index=False, compression="snappy")
 
     ruta_cuar = cuarentena_dir / "cuarentena_denue.csv"
     cuarentena.to_csv(ruta_cuar, index=False, encoding="utf-8")
@@ -158,6 +160,9 @@ def ejecutar_pipeline_geo_silver(
         "registros_cuarentena": len(cuarentena),
         "municipios_representados": int(validos["municipio"].nunique()) if not validos.empty else 0,
         "sha256_silver": hashlib.sha256(ruta_salida.read_bytes()).hexdigest(),
+        "sha256_silver_parquet": hashlib.sha256(ruta_salida_parquet.read_bytes()).hexdigest(),
+        "tamano_csv_bytes": ruta_salida.stat().st_size,
+        "tamano_parquet_bytes": ruta_salida_parquet.stat().st_size,
     }
     (silver / "denue_colima_quimicos.csv.meta.json").write_text(
         json.dumps(resumen, indent=2, ensure_ascii=False), encoding="utf-8"

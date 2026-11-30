@@ -221,6 +221,17 @@ def discretizar_cvss(score: float) -> str:
     return "Bajo"
 
 
+def discretizar_cvss_vectorizado(serie_cvss: pd.Series) -> pd.Series:
+    """Discretiza vectorizadamente con np.select puntuaciones CVSS (0-10) en severidad."""
+    conds = [
+        serie_cvss >= 9.0,
+        serie_cvss >= 7.0,
+        serie_cvss >= 4.0,
+    ]
+    choices = ["Critico", "Alto", "Medio"]
+    return pd.Series(np.select(conds, choices, default="Bajo"), index=serie_cvss.index)
+
+
 def _parsear_nvd_con_cuarentena(df_raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convierte tipos de NVD capturando errores de parseo en cuarentena sin perder filas."""
     df = df_raw.copy()
@@ -384,7 +395,7 @@ def ejecutar_pipeline_silver(
     df_silver["es_atipico_refs"], _ = _detectar_atipicos_iqr_mad(df_silver["num_refs"])
     _, df_silver["es_atipico_mod"] = _detectar_atipicos_iqr_mad(df_silver["dias_modificacion"])
 
-    df_silver["severidad_discreta"] = df_silver["cvss_base"].apply(discretizar_cvss)
+    df_silver["severidad_discreta"] = discretizar_cvss_vectorizado(df_silver["cvss_base"])
     df_silver["macro_categoria"] = df_silver["grupo"].map(MACRO_CATEGORIA_POR_GRUPO)
     df_silver["periodo"] = df_silver["published"].dt.to_period("M").astype(str)
 
@@ -434,15 +445,18 @@ def ejecutar_pipeline_silver(
     if not cuar_post.empty:
         cuarentenas.append(cuar_post)
 
-    # 10. Guardar salidas Silver, KEV histórico por palabras clave y Cuarentena
+    # 10. Guardar salidas Silver en CSV y Parquet (formato binario columnar optimizado), KEV y Cuarentena
     ruta_silver = silver_dir / "vulnerabilidades.csv"
     df_silver.to_csv(ruta_silver, index=False, encoding="utf-8")
+    ruta_silver_parquet = silver_dir / "vulnerabilidades.parquet"
+    df_silver.to_parquet(ruta_silver_parquet, index=False, compression="snappy")
 
     # Tabla auxiliar de KEV coincidente por keywords (incluye CVEs pre-2021 que siguen activos)
     if not kev_valid.empty and "grupo_keyword_kev" in kev_valid.columns:
         kev_kw = kev_valid[kev_valid["grupo_keyword_kev"].notna()].copy()
         kev_kw["periodo_kev"] = kev_kw["kev_date_added"].dt.to_period("M").astype(str)
         kev_kw.to_csv(silver_dir / "kev_historico_catalogo.csv", index=False, encoding="utf-8")
+        kev_kw.to_parquet(silver_dir / "kev_historico_catalogo.parquet", index=False, compression="snappy")
 
     ruta_cuarentena = cuarentena_dir / "cuarentena_silver.csv"
     if cuarentenas:
@@ -454,6 +468,10 @@ def ejecutar_pipeline_silver(
     df_cuarentena.to_csv(ruta_cuarentena, index=False, encoding="utf-8")
 
     contenido_bytes = ruta_silver.read_bytes()
+    tam_csv = ruta_silver.stat().st_size
+    tam_parquet = ruta_silver_parquet.stat().st_size
+    reduccion_pct = round((1.0 - (tam_parquet / tam_csv)) * 100.0, 2) if tam_csv else 0.0
+
     resumen = {
         "ingestado_utc": utcnow().isoformat(),
         "registros_nvd_crudos": total_nvd_crudo,
@@ -463,6 +481,10 @@ def ejecutar_pipeline_silver(
         "coincidencias_nvd_kev": int(df_silver["en_kev"].sum()) if not df_silver.empty else 0,
         "diagnostico_faltantes": diag_faltantes,
         "sha256_silver": hashlib.sha256(contenido_bytes).hexdigest(),
+        "sha256_silver_parquet": hashlib.sha256(ruta_silver_parquet.read_bytes()).hexdigest(),
+        "almacenamiento_csv_bytes": tam_csv,
+        "almacenamiento_parquet_bytes": tam_parquet,
+        "reduccion_almacenamiento_pct": reduccion_pct,
     }
     (silver_dir / "vulnerabilidades.csv.meta.json").write_text(
         json.dumps(resumen, indent=2, ensure_ascii=False), encoding="utf-8"

@@ -39,10 +39,14 @@ jobs:
         run: python src/gold/series.py
       - name: Procesar capa Gold Geoespacial y Cartografía
         run: python src/gold/geo.py
+      - name: Ejecutar Benchmark de Optimización
+        run: python src/benchmark/benchmark_optimizacion.py
+      - name: Curar y Publicar Dataset Abierto
+        run: python src/publish/publicar_dataset.py
       - name: Guardar datos nuevos
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add data docs/E2
-          git diff --cached --quiet || git commit -m "pipeline: actualizacion automatica Bronze-Silver-Gold $(date -u +%F)"
+          git add data docs/E2 docs/E3
+          git diff --cached --quiet || git commit -m "pipeline: actualizacion automatica Bronze-Silver-Gold-Public $(date -u +%F)"
           git push

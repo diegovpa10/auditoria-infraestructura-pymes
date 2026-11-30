@@ -1,3 +1,5 @@
 fecha,num,tipo,fase_inyeccion,fase_remocion,tiempo_correccion_min,descripcion
 2026-11-22,1,logica_import,codificacion,calidad,15,colision de nombres al importar silver/geo.py y gold/geo.py en test_geo; se corrigio con importacion modular con __init__.py
 2026-11-22,2,verificacion_texto,codificacion,calidad,5,asercion sensible a mayusculas de leaflet en test_geo; se corrigio a busqueda normalizada
+2026-11-29,3,tipo_dato_esquema,codificacion,calidad,12,Pandera SchemaError al validar columnas tipo category con regla str; se resolvio aplicando optimizacion de tipos despues de la puerta estricta
+2026-11-29,4,secuencia_ejecucion,benchmarking,calidad,8,benchmark_almacenamiento_e_io fallaba al buscar parquet antes de ejecutar el pipeline; se corrigio el orden de ejecucion en benchmark

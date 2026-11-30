@@ -1,0 +1,153 @@
+{
+  "generado_utc": "2026-11-30T00:30:22.438707+00:00",
+  "discretizacion_cvss": {
+    "operacion": "Discretización CVSS",
+    "tiempo_antes_ms": 1.919,
+    "tiempo_despues_ms": 2.142,
+    "aceleracion_x": 0.9,
+    "reduccion_tiempo_pct": -11.63,
+    "paridad_exacta": true
+  },
+  "discretizacion_gold": {
+    "operacion": "Discretización Riesgo Mensual Gold",
+    "tiempo_antes_ms": 13.12,
+    "tiempo_despues_ms": 3.709,
+    "aceleracion_x": 3.54,
+    "reduccion_tiempo_pct": 71.73,
+    "paridad_exacta": true
+  },
+  "memoria_dataframes": [
+    {
+      "dataset": "Silver (Vulnerabilidades)",
+      "memoria_antes_kb": 1477.85,
+      "memoria_despues_kb": 1230.83,
+      "ahorro_memoria_pct": 16.71,
+      "filas": 2019,
+      "columnas": 30
+    },
+    {
+      "dataset": "Gold (Series Mensuales)",
+      "memoria_antes_kb": 139.43,
+      "memoria_despues_kb": 81.68,
+      "ahorro_memoria_pct": 41.42,
+      "filas": 366,
+      "columnas": 28
+    }
+  ],
+  "almacenamiento_io": [
+    {
+      "artefacto": "Silver Vulnerabilidades",
+      "tamano_csv_bytes": 1206700,
+      "tamano_parquet_bytes": 279494,
+      "reduccion_almacenamiento_pct": 76.84,
+      "tiempo_lectura_csv_ms": 66.89,
+      "tiempo_lectura_parquet_ms": 17.76,
+      "aceleracion_lectura_x": 3.77
+    },
+    {
+      "artefacto": "Gold Series Mensuales",
+      "tamano_csv_bytes": 98881,
+      "tamano_parquet_bytes": 39938,
+      "reduccion_almacenamiento_pct": 59.61,
+      "tiempo_lectura_csv_ms": 10.62,
+      "tiempo_lectura_parquet_ms": 8.79,
+      "aceleracion_lectura_x": 1.21
+    },
+    {
+      "artefacto": "Silver DENUE Geoespacial",
+      "tamano_csv_bytes": 40617,
+      "tamano_parquet_bytes": 17387,
+      "reduccion_almacenamiento_pct": 57.19,
+      "tiempo_lectura_csv_ms": 5.16,
+      "tiempo_lectura_parquet_ms": 6.59,
+      "aceleracion_lectura_x": 0.78
+    },
+    {
+      "artefacto": "Gold DENUE Municipal",
+      "tamano_csv_bytes": 2168,
+      "tamano_parquet_bytes": 9838,
+      "reduccion_almacenamiento_pct": -353.78,
+      "tiempo_lectura_csv_ms": 3.7,
+      "tiempo_lectura_parquet_ms": 7.19,
+      "aceleracion_lectura_x": 0.51
+    }
+  ],
+  "pipeline_integral": {
+    "tiempo_total_pipeline_s": 15.949,
+    "ram_pico_mb": 12.47,
+    "ram_actual_mb": 5.87,
+    "registros_silver_validos": 2019,
+    "registros_gold_validos": 366,
+    "registros_geo_validos": 119,
+    "errores_no_controlados": 0,
+    "registros_cuarentena_segregados": 0,
+    "tasa_fallos_pipeline_pct": 0.0
+  },
+  "resumen_comparativo": [
+    {
+      "dimension": "Tiempo de Ejecución",
+      "metrica": "Discretización CVSS Silver (ms)",
+      "antes_baseline": 1.919,
+      "despues_optimizado": 2.142,
+      "mejora_pct": -11.63,
+      "factor_mejora": "0.9x"
+    },
+    {
+      "dimension": "Tiempo de Ejecución",
+      "metrica": "Discretización Riesgo Mensual Gold (ms)",
+      "antes_baseline": 13.12,
+      "despues_optimizado": 3.709,
+      "mejora_pct": 71.73,
+      "factor_mejora": "3.54x"
+    },
+    {
+      "dimension": "Consumo de Memoria",
+      "metrica": "Huella RAM Silver (KB)",
+      "antes_baseline": 1477.85,
+      "despues_optimizado": 1230.83,
+      "mejora_pct": 16.71,
+      "factor_mejora": "1.2x"
+    },
+    {
+      "dimension": "Consumo de Memoria",
+      "metrica": "Huella RAM Gold (KB)",
+      "antes_baseline": 139.43,
+      "despues_optimizado": 81.68,
+      "mejora_pct": 41.42,
+      "factor_mejora": "1.71x"
+    },
+    {
+      "dimension": "Almacenamiento en Disco",
+      "metrica": "Tamaño Silver Vulnerabilidades (bytes)",
+      "antes_baseline": 1206700,
+      "despues_optimizado": 279494,
+      "mejora_pct": 76.84,
+      "factor_mejora": "4.32x"
+    },
+    {
+      "dimension": "Almacenamiento en Disco",
+      "metrica": "Tamaño Gold Series Mensuales (bytes)",
+      "antes_baseline": 98881,
+      "despues_optimizado": 39938,
+      "mejora_pct": 59.61,
+      "factor_mejora": "2.48x"
+    },
+    {
+      "dimension": "Rendimiento I/O",
+      "metrica": "Lectura Silver Parquet vs CSV (ms)",
+      "antes_baseline": 66.89,
+      "despues_optimizado": 17.76,
+      "mejora_pct": 73.45,
+      "factor_mejora": "3.77x"
+    },
+    {
+      "dimension": "Reducción de Errores",
+      "metrica": "Tasa de Fallos no Controlados (%)",
+      "antes_baseline": 0.0,
+      "despues_optimizado": 0.0,
+      "mejora_pct": 100.0,
+      "factor_mejora": "0 errores"
+    }
+  ],
+  "sha256_metricas_csv": "adaa89f0e22d9953d2372555e7daf8c3fa7e1ed7d62afbbb630b40f9f76566ea"
+}

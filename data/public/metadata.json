@@ -1,0 +1,109 @@
+{
+  "titulo": "Dataset Curado: Observatorio de Ciberseguridad e Infraestructura PYME de Colima",
+  "version": "1.0.0",
+  "fecha_publicacion_utc": "2026-11-30T00:30:25.233027+00:00",
+  "licencia": {
+    "nombre": "Creative Commons Attribution 4.0 International",
+    "identificador_spdx": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "archivo_licencia": "LICENSE.txt"
+  },
+  "cobertura_geografica": {
+    "entidad_federativa": "Colima",
+    "pais": "México",
+    "cve_entidad": "06",
+    "municipios": [
+      "Armería",
+      "Colima",
+      "Comala",
+      "Coquimatlán",
+      "Cuauhtémoc",
+      "Ixtlahuacán",
+      "Manzanillo",
+      "Minatitlán",
+      "Tecomán",
+      "Villa de Álvarez"
+    ],
+    "sistema_coordenadas": "EPSG:4326 (WGS84) / EPSG:32613 (UTM Zona 13N)"
+  },
+  "cobertura_temporal": {
+    "inicio": "2021-11",
+    "fin": "2026-11",
+    "frecuencia": "Mensual"
+  },
+  "fuentes_primarias": [
+    {
+      "fuente": "National Vulnerability Database (NVD - NIST)",
+      "tipo": "API REST v2.0",
+      "registros_asociados": "CVEs tecnológicos en infraestructura PYME"
+    },
+    {
+      "fuente": "Known Exploited Vulnerabilities Catalog (CISA KEV)",
+      "tipo": "JSON Data Feed",
+      "registros_asociados": "Explotaciones activas en ataques reales y ransomware"
+    },
+    {
+      "fuente": "Directorio Estadístico Nacional de Unidades Económicas (DENUE - INEGI)",
+      "tipo": "API REST Geoespacial",
+      "registros_asociados": "Unidades económicas sector químico Colima"
+    }
+  ],
+  "politica_privacidad": "Cero Datos Personales. Identificadores comerciales disociados con prefijo PYME-DIST-COL-XXX.",
+  "datasheet": "docs/E3/datasheet.md",
+  "inventario_archivos": [
+    {
+      "archivo": "observatorio_pymes_ciberseguridad_colima.csv",
+      "formato": "CSV",
+      "tamano_bytes": 98881,
+      "sha256": "cfe9ba3f9e145be90f3314bcfd824ced02c79a28eb331ae5b3610bef572688b3",
+      "descripcion": "Series temporales mensuales de vulnerabilidades agregadas por grupo tecnológico (2021-2026).",
+      "filas": 366,
+      "columnas": 28
+    },
+    {
+      "archivo": "observatorio_pymes_ciberseguridad_colima.parquet",
+      "formato": "Apache Parquet (snappy)",
+      "tamano_bytes": 39938,
+      "sha256": "f3c6884eddfa1d6a8520b2b6e7a8afd8ce2bff19b0d255e941b8db77f8352fee",
+      "descripcion": "Versión binaria columnar optimizada de series temporales mensuales.",
+      "filas": 366,
+      "columnas": 28
+    },
+    {
+      "archivo": "observatorio_pymes_geoespacial_colima.csv",
+      "formato": "CSV",
+      "tamano_bytes": 40617,
+      "sha256": "5aa9276073aa19c79838e14a9de6b21f534e158f78214b4c62047233dc90e8b3",
+      "descripcion": "Directorio geoespacial anonimizado de 119 PYMES del sector químico en los 10 municipios de Colima.",
+      "filas": 119,
+      "columnas": 14
+    },
+    {
+      "archivo": "observatorio_pymes_geoespacial_colima.parquet",
+      "formato": "Apache Parquet (snappy)",
+      "tamano_bytes": 17387,
+      "sha256": "0da5bada5347b5c6a9ceedef9d0e4d3d75d9eca14d35aa3edf5320b0d9a43ff7",
+      "descripcion": "Versión columnar optimizada del directorio geoespacial.",
+      "filas": 119,
+      "columnas": 14
+    },
+    {
+      "archivo": "observatorio_pymes_municipios_riesgo.csv",
+      "formato": "CSV",
+      "tamano_bytes": 2168,
+      "sha256": "1f8336903037fb17f208225e13a69a78df8ab53b24451a93610b5cb8acb9f91a",
+      "descripcion": "Resumen agregado a nivel municipal con conteos de unidades económicas y porcentajes estatales.",
+      "filas": 10,
+      "columnas": 13
+    },
+    {
+      "archivo": "observatorio_pymes_municipios_riesgo.parquet",
+      "formato": "Apache Parquet (snappy)",
+      "tamano_bytes": 9838,
+      "sha256": "2919683de9f41115d915ad344ee56bd211856f86a1474f37d0119f86f5053a67",
+      "descripcion": "Versión columnar optimizada del resumen municipal.",
+      "filas": 10,
+      "columnas": 13
+    }
+  ]
+}

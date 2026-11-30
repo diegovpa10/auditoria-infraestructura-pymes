@@ -476,11 +476,15 @@ def ejecutar_pipeline_geo_gold(
     df_mun_gold = construir_resumen_municipal(df_silver_geo)
     ruta_mun = gold / "denue_municipios_colima.csv"
     df_mun_gold.to_csv(ruta_mun, index=False, encoding="utf-8")
+    ruta_mun_parquet = gold / "denue_municipios_colima.parquet"
+    df_mun_gold.to_parquet(ruta_mun_parquet, index=False, compression="snappy")
 
     # 2. Cruce de exposición geo-tecnológica
     df_expo_gold = construir_exposicion_geo_tecnologica(df_mun_gold, df_series_gold)
     ruta_expo = gold / "exposicion_geo_tecnologica.csv"
     df_expo_gold.to_csv(ruta_expo, index=False, encoding="utf-8")
+    ruta_expo_parquet = gold / "exposicion_geo_tecnologica.parquet"
+    df_expo_gold.to_parquet(ruta_expo_parquet, index=False, compression="snappy")
 
     # 3. Visualizaciones cartográficas
     ruta_png = docs_e2 / "mapa_exposicion_colima.png"

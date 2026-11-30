@@ -10,3 +10,8 @@ fecha,fase,actividad,inicio,fin,interrupcion_min,delta_min,comentarios
 2026-11-21,codificacion,implementacion de extractores DENUE bronze-silver geo con GeoPandas y gold geo,18:00,21:00,15,165,reproyeccion UTM 13N-calculo metrico de distancias y visualizacion cartografica
 2026-11-22,codificacion,integracion de linaje de extremo a extremo y puertas de calidad Pandera geo,10:00,12:30,10,140,inyeccion de metadatos Bronze en Silver y Gold-trazabilidad cve 100%
 2026-11-22,calidad,redaccion de declaracion de etica-datos.md-pruebas unitarias y ficha E2,13:00,14:45,5,100,analisis empirico de robots.txt-terminos de uso-verificacion de 16 tests
+2026-11-28,diseno,analisis de perfil de rendimiento y diseno de optimizaciones de pipeline,15:00,16:30,10,80,identificacion de cuellos de botella en discretizacion apply y serializacion CSV
+2026-11-29,codificacion,implementacion de vectorizacion np.select y persistencia columnar Apache Parquet,10:00,12:30,15,135,vectorizacion en limpieza y series-lru_cache en Pandera-exportacion Parquet snappy
+2026-11-29,benchmarking,ejecucion formal de benchmark cuantitativo antes vs despues y tracemalloc,13:00,14:45,10,95,medicion de tiempo de CPU-pico de memoria RAM-tamano de disco y aceleracion de lectura
+2026-11-29,publicacion,curacion de datasets publicos en data/public y redaccion de Datasheet Gebru et al,15:15,17:30,15,120,licencia CC BY 4.0-metadata.json con hashes sha256 y redaccion de docs/E3/datasheet.md
+2026-11-29,calidad,pruebas unitarias automatizadas E3-ficha de entrega y relatoria de etapa,18:00,19:40,5,95,creacion de test_optimizacion_dataset.py con 10 pruebas nuevas-docs/E3/ENTREGA.md y relatoria-E3.md

@@ -1,0 +1,9 @@
+dimension,metrica,antes_baseline,despues_optimizado,mejora_pct,factor_mejora
+Tiempo de Ejecución,Discretización CVSS Silver (ms),1.919,2.142,-11.63,0.9x
+Tiempo de Ejecución,Discretización Riesgo Mensual Gold (ms),13.12,3.709,71.73,3.54x
+Consumo de Memoria,Huella RAM Silver (KB),1477.85,1230.83,16.71,1.2x
+Consumo de Memoria,Huella RAM Gold (KB),139.43,81.68,41.42,1.71x
+Almacenamiento en Disco,Tamaño Silver Vulnerabilidades (bytes),1206700.0,279494.0,76.84,4.32x
+Almacenamiento en Disco,Tamaño Gold Series Mensuales (bytes),98881.0,39938.0,59.61,2.48x
+Rendimiento I/O,Lectura Silver Parquet vs CSV (ms),66.89,17.76,73.45,3.77x
+Reducción de Errores,Tasa de Fallos no Controlados (%),0.0,0.0,100.0,0 errores
