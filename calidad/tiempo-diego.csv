@@ -15,3 +15,7 @@ fecha,fase,actividad,inicio,fin,interrupcion_min,delta_min,comentarios
 2026-11-29,benchmarking,ejecucion formal de benchmark cuantitativo antes vs despues y tracemalloc,13:00,14:45,10,95,medicion de tiempo de CPU-pico de memoria RAM-tamano de disco y aceleracion de lectura
 2026-11-29,publicacion,curacion de datasets publicos en data/public y redaccion de Datasheet Gebru et al,15:15,17:30,15,120,licencia CC BY 4.0-metadata.json con hashes sha256 y redaccion de docs/E3/datasheet.md
 2026-11-29,calidad,pruebas unitarias automatizadas E3-ficha de entrega y relatoria de etapa,18:00,19:40,5,95,creacion de test_optimizacion_dataset.py con 10 pruebas nuevas-docs/E3/ENTREGA.md y relatoria-E3.md
+2026-11-29,diseno,estructuracion de pitch de 7 minutos-guia demo en vivo y banco de preguntas cruzadas,20:00,21:15,5,70,definicion de cronograma de tiempo y libreto palabra por palabra para demo day
+2026-11-29,redaccion,elaboracion de reporte tecnico ejecutivo y modelo de sostenibilidad,21:15,22:30,10,65,redaccion de docs/reporte-final.md-manual de reproduccion y modelo de negocio
+2026-11-29,codificacion,desarrollo de compilador PDF con ReportLab y diapositivas interactivas HTML,22:30,23:45,5,70,creacion de NumberedCanvas-tablas ejecutivas en reporte-final.pdf y diapositivas.html
+2026-11-29,calidad,verificacion de PDF-pruebas unitarias y ficha de entrega final E4,23:45,24:30,0,45,verificacion de 26 pruebas-ficha docs/E4/ENTREGA.md y preparacion de tag e4

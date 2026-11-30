@@ -208,5 +208,33 @@ class TestBenchmarkYMetricas(unittest.TestCase):
         self.assertIn("mejora_pct", df_met.columns)
 
 
+class TestEntregaFinalE4(unittest.TestCase):
+    """Verifica los artefactos de la Entrega Final E4 (Demo Day, Pitch y Reporte Ejecutivo)."""
+
+    def test_entregables_e4_existen(self):
+        """Verifica la existencia de todos los documentos y artefactos de E4."""
+        archivos_e4 = [
+            RAIZ / "docs" / "reporte-final.pdf",
+            RAIZ / "docs" / "reporte-final.md",
+            RAIZ / "docs" / "E4" / "ENTREGA.md",
+            RAIZ / "docs" / "E4" / "PITCH.md",
+            RAIZ / "docs" / "E4" / "demo-en-vivo.md",
+            RAIZ / "docs" / "E4" / "preguntas-frecuentes-jurado.md",
+            RAIZ / "docs" / "E4" / "diapositivas.html",
+        ]
+        for ruta in archivos_e4:
+            self.assertTrue(ruta.exists(), f"Falta entregable E4: {ruta.name}")
+            self.assertGreater(ruta.stat().st_size, 0, f"Entregable vacío: {ruta.name}")
+
+    def test_reporte_pdf_valido(self):
+        """Verifica que el PDF del reporte final tenga tamaño adecuado y cabecera estándar de PDF."""
+        pdf_path = RAIZ / "docs" / "reporte-final.pdf"
+        self.assertTrue(pdf_path.exists())
+        self.assertGreater(pdf_path.stat().st_size, 5000)
+        with open(pdf_path, "rb") as f:
+            cabecera = f.read(5)
+            self.assertEqual(cabecera, b"%PDF-")
+
+
 if __name__ == "__main__":
     unittest.main()

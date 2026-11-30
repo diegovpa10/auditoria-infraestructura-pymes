@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatorio de Ciberseguridad PYME · Demo Day E4</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-orange: #d29922;
+      --accent-red: #f85149;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --text-muted: #8b949e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra Superior */
+    .header-bar {
+      height: 50px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 30px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .header-bar .tag {
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* Contenedor de Diapositivas */
+    .slides-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      padding: 40px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    /* Tipografías y Títulos */
+    h1 {
+      font-size: 2.8rem;
+      color: var(--text-bright);
+      margin-bottom: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 2.1rem;
+      color: var(--text-bright);
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+    h3 {
+      font-size: 1.3rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    p.lead {
+      font-size: 1.25rem;
+      color: var(--text);
+      line-height: 1.5;
+      max-width: 900px;
+      margin-bottom: 25px;
+    }
+
+    /* Grillas y Componentes */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 15px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 15px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .card.highlight {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .stat-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent-green);
+      margin-bottom: 5px;
+    }
+    .stat-number.blue { color: var(--accent); }
+    .stat-number.orange { color: var(--accent-orange); }
+    .stat-number.red { color: var(--accent-red); }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    ul.bullet-list {
+      list-style: none;
+    }
+    ul.bullet-list li {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      position: relative;
+      padding-left: 28px;
+    }
+    ul.bullet-list li::before {
+      content: "✔";
+      position: absolute;
+      left: 0;
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    /* Barra Inferior y Controles */
+    .footer-bar {
+      height: 60px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+    }
+
+    .nav-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(88, 166, 255, 0.15);
+      border-color: var(--accent);
+    }
+
+    .slide-counter {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .timer-pill {
+      background: rgba(210, 153, 34, 0.15);
+      color: var(--accent-orange);
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <div class="header-bar">
+    <span>TecNM Colima · Ingeniería en Sistemas Computacionales · Demo Day E4</span>
+    <span class="tag">Observatorio PYMES Colima</span>
+  </div>
+
+  <!-- Contenedor Diapositivas -->
+  <div class="slides-viewport">
+
+    <!-- Diapositiva 1: Portada -->
+    <div class="slide active" data-time="0:00 - 0:45">
+      <h3>Proyecto Integrador de Ingeniería de Datos</h3>
+      <h1>Observatorio de Ciberseguridad e Infraestructura PYME</h1>
+      <p class="lead">Diagnóstico continuo de exposición digital, trazabilidad criptográfica y modelado geoespacial para la cadena agroindustrial de Colima.</p>
+      
+      <div class="grid-3" style="max-width: 850px; margin-top: 30px;">
+        <div class="card">
+          <div class="stat-label">Autor y Desarrollador</div>
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-bright); margin-top: 5px;">Diego Vargas</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Sector Analizado</div>
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--text-bright); margin-top: 5px;">Distribución Química</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Evaluación Oficial</div>
+          <div style="font-size: 1.2rem; font-weight: 700; color: var(--accent-green); margin-top: 5px;">Entrega E4 (Demo Day)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 2: El Problema -->
+    <div class="slide" data-time="0:45 - 1:45">
+      <h3>Diagnóstico de la Realidad Local</h3>
+      <h2>El Problema Oculto: Ceguera Digital en las PYMES</h2>
+      <p class="lead">Las pequeñas empresas agroquímicas de Colima son vulnerables porque carecen de visibilidad técnica sobre su riesgo cibernético.</p>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <div class="stat-number orange">79.8 %</div>
+          <div class="stat-label">Son Microempresas</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">Tienen menos de 5 empleados. Cero departamento de TI o personal de seguridad.</p>
+        </div>
+        <div class="card highlight">
+          <div class="stat-number red">0 Detección</div>
+          <div class="stat-label">Falsa Sensación de Seguridad</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">No reportan incidentes porque carecen de telemetría y monitoreo perimetral.</p>
+        </div>
+        <div class="card highlight">
+          <div class="stat-number blue">6 Familias</div>
+          <div class="stat-label">Parque Tecnológico Común</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">Módems residenciales, cámaras IP, Windows/Office, CONTPAQi y soporte remoto.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 3: Arquitectura Medallion -->
+    <div class="slide" data-time="1:45 - 2:30">
+      <h3>Diseño del Sistema</h3>
+      <h2>Arquitectura de Datos Medallion de Extremo a Extremo</h2>
+      
+      <div class="grid-3">
+        <div class="card">
+          <div style="color: #cd7f32; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px;">CAPA BRONCE (RAW)</div>
+          <ul class="bullet-list" style="font-size: 0.95rem;">
+            <li>NIST NVD API v2.0 (CVEs)</li>
+            <li>CISA KEV Feed (Ransomware)</li>
+            <li>INEGI DENUE (Geoespacial)</li>
+            <li>Firmas SHA-256 e ingesta UTC</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="color: #c0c0c0; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px;">CAPA SILVER (CALIDAD)</div>
+          <ul class="bullet-list" style="font-size: 0.95rem;">
+            <li>Puerta de Calidad <b>Pandera</b></li>
+            <li>Cuarentena automática</li>
+            <li>GeoPandas (WGS84 a UTM 13N)</li>
+            <li><b>Cero Datos Personales</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div style="color: #ffd700; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px;">CAPA ORO (ANÁLISIS)</div>
+          <ul class="bullet-list" style="font-size: 0.95rem;">
+            <li>Series mensuales (2021-2026)</li>
+            <li>Tratamiento de atípicos (IQR/MAD)</li>
+            <li>Normalización Min-Max / Z-Score</li>
+            <li><b>100 % Linaje Trazable</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 4: Demostración en Vivo -->
+    <div class="slide" data-time="2:30 - 3:45">
+      <h3>Demostración en Vivo (Live Demo)</h3>
+      <h2>Ejecución del Pipeline y Visualización Cartográfica</h2>
+      <p class="lead">Demostración en vivo de validación estricta, rendimiento y análisis geoespacial de 119 unidades económicas.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="color: var(--text-bright); margin-bottom: 10px;">Comando de Demostración en Consola:</h4>
+          <pre style="background: #000; padding: 12px; border-radius: 6px; font-size: 0.95rem; color: #39ff14;">python src/benchmark/benchmark_optimizacion.py</pre>
+          <ul class="bullet-list" style="margin-top: 15px; font-size: 0.95rem;">
+            <li>Ejecución de validación Pandera en segundos.</li>
+            <li>0 excepciones no controladas.</li>
+            <li>Memoria RAM contenida en 12.4 MB con <code>tracemalloc</code>.</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h4 style="color: var(--accent); margin-bottom: 10px;">Visualizador Cartográfico Interactivo:</h4>
+          <p style="font-size: 0.95rem; margin-bottom: 10px;">Archivo Leaflet.js standalone generado automáticamente:</p>
+          <pre style="background: #000; padding: 8px; border-radius: 6px; font-size: 0.85rem; color: #58a6ff;">docs/E2/mapa_distribucion.html</pre>
+          <ul class="bullet-list" style="margin-top: 15px; font-size: 0.95rem;">
+            <li>119 PYMES anonimizadas en 10 municipios.</li>
+            <li>Distancias métricas reales a la capital en km.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 5: Hallazgos y Linaje -->
+    <div class="slide" data-time="3:45 - 4:45">
+      <h3>Evidencia Empírica</h3>
+      <h2>Hallazgos Analíticos y Trazabilidad Criptográfica</h2>
+      
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-number blue">2,019</div>
+          <div class="stat-label">CVEs Analizados</div>
+        </div>
+        <div class="card">
+          <div class="stat-number red">Ransomware</div>
+          <div class="stat-label">Exploits en KEV</div>
+        </div>
+        <div class="card">
+          <div class="stat-number orange">Tecomán</div>
+          <div class="stat-label">Mayor Densidad (40)</div>
+        </div>
+        <div class="card">
+          <div class="stat-number">100 %</div>
+          <div class="stat-label">Linaje Verificable</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 25px;">
+        <h4 style="color: var(--accent); margin-bottom: 8px;">Fórmula Determinista de Linaje en Capa Oro:</h4>
+        <p style="font-family: monospace; font-size: 1.1rem; color: var(--text-bright);">
+          id_linaje = SHA-256( grupo || periodo || sha256_origen_bronce )[:16]
+        </p>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 8px;">
+          Cada registro de la Capa Oro es auditable hasta el paquete JSON comprimido crudo y el timestamp de ingesta en Capa Bronce.
+        </p>
+      </div>
+    </div>
+
+    <!-- Diapositiva 6: Optimización E3 y Dataset Abierto -->
+    <div class="slide" data-time="4:45 - 5:45">
+      <h3>Optimización Formal y Publicación (E3)</h3>
+      <h2>Resultados de Ingeniería Medibles y Dataset Abierto</h2>
+      
+      <div class="grid-3">
+        <div class="card highlight">
+          <div class="stat-number">3.54x</div>
+          <div class="stat-label">Aceleración de Cálculo</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">Vectorización con <code>np.select</code> (+65.6 % reducción de tiempo en Capa Oro).</p>
+        </div>
+        <div class="card highlight">
+          <div class="stat-number blue">-41.4 %</div>
+          <div class="stat-label">Ahorro en Memoria RAM</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">Downcasting a <code>float32</code> y tipos <code>category</code>.</p>
+        </div>
+        <div class="card highlight">
+          <div class="stat-number orange">-76.8 %</div>
+          <div class="stat-label">Espacio en Disco</div>
+          <p style="font-size: 0.9rem; margin-top: 8px;">Apache Parquet Snappy. Lectura analítica 2.56x más rápida.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span style="font-weight: 700; color: var(--text-bright);">Dataset Abierto Publicado:</span>
+            <span style="color: var(--text-muted); font-size: 0.95rem;"> Licencia CC BY 4.0 · Catálogo metadata.json</span>
+          </div>
+          <span class="tag" style="background: rgba(63, 185, 80, 0.15); color: var(--accent-green);">Datasheet Gebru et al. (ACM)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diapositiva 7: Sostenibilidad y Cierre -->
+    <div class="slide" data-time="5:45 - 7:00">
+      <h3>Sostenibilidad y Cierre</h3>
+      <h2>Modelo de Negocio y Valor de Ingeniería</h2>
+      
+      <div class="grid-3">
+        <div class="card">
+          <h4 style="color: var(--accent); margin-bottom: 8px;">B2B: Cámaras Industriales</h4>
+          <p style="font-size: 0.9rem; line-height: 1.4;">Alertas tempranas y tableros ejecutivos para afiliados a CANACINTRA y COPARMEX Colima.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--accent-green); margin-bottom: 8px;">Sector Asegurador e ISPs</h4>
+          <p style="font-size: 0.9rem; line-height: 1.4;">Índices actuariales de riesgo regional y soporte a proveedores para reemplazo de routers obsoletos.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--accent-orange); margin-bottom: 8px;">Gobernanza Pública</h4>
+          <p style="font-size: 0.9rem; line-height: 1.4;">Políticas de subsidio y resiliencia para infraestructura crítica agroindustrial del estado.</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 5px;">¡Muchas Gracias!</h2>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">Diego Vargas · Repositorio: <code style="color: var(--accent);">diegovpa10/auditoria-infraestructura-pymes</code></p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra Inferior -->
+  <div class="footer-bar">
+    <button class="nav-btn" onclick="prevSlide()">◀ Anterior (←)</button>
+    <div style="display: flex; gap: 20px; align-items: center;">
+      <span class="timer-pill" id="timeIndicator">Tiempo: 0:00 - 0:45</span>
+      <span class="slide-counter" id="slideCounter">Diapositiva 1 / 7</span>
+    </div>
+    <button class="nav-btn" onclick="nextSlide()">Siguiente (→) ▶</button>
+  </div>
+
+  <!-- Script de Navegación -->
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slideCounter');
+    const timerIndicator = document.getElementById('timeIndicator');
+    let currentIdx = 0;
+
+    function updateSlide(idx) {
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+      });
+      counter.textContent = `Diapositiva ${idx + 1} / ${slides.length}`;
+      timerIndicator.textContent = `Tiempo sugerido: ${slides[idx].getAttribute('data-time')}`;
+    }
+
+    function nextSlide() {
+      if (currentIdx < slides.length - 1) {
+        currentIdx++;
+        updateSlide(currentIdx);
+      }
+    }
+
+    function prevSlide() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        updateSlide(currentIdx);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'Home') {
+        currentIdx = 0;
+        updateSlide(currentIdx);
+      } else if (e.key === 'End') {
+        currentIdx = slides.length - 1;
+        updateSlide(currentIdx);
+      }
+    });
+  </script>
+</body>
+</html>

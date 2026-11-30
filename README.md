@@ -28,6 +28,8 @@ data/
 tests/                            26 pruebas unitarias simuladas: extractores, linaje, optimizaciones y dataset público
 calidad/                          Bitácoras PSP (tiempo-diego.csv, defectos-diego.csv)
 docs/
+  reporte-final.pdf               Reporte técnico ejecutivo final compilado en ReportLab (6 páginas)
+  reporte-final.md                Memoria técnica maestra completa del observatorio
   etica-datos.md                  Declaración de Ética, Legalidad, robots.txt, licencias y privacidad
   relatoria-E1.md                 Relatoría técnica de la etapa E1
   relatoria-E2.md                 Relatoría técnica de la etapa E2
@@ -36,6 +38,7 @@ docs/
   E1/                             Ficha de entrega E1 y notebook de exploración estadística
   E2/                             Ficha de entrega E2, mapa PNG a 300 DPI y mapa interactivo HTML
   E3/                             Ficha de entrega E3 y Datasheet for Datasets estandarizado (Gebru et al.)
+  E4/                             Ficha E4, guion de Pitch (7 min), Demo Day, diapositivas HTML y preguntas de jurado
 .github/workflows/
   extraer.yml                     Workflow CI/CD de ejecución periódica (lunes) y manual
 ```
@@ -93,4 +96,13 @@ python src/publish/publicar_dataset.py
 3. **Trazabilidad 100 % Verificable:** Cada registro de la Capa Oro (`series_mensuales.csv`, `denue_municipios_colima.csv`, `exposicion_geo_tecnologica.csv`) cuenta con `id_linaje`, ruta del archivo Bronze de origen, timestamp UTC y hash SHA-256 de integridad verificable.
 4. **Visualizaciones Cartográficas:** Generación de mapa formal a 300 DPI en `docs/E2/mapa_exposicion_colima.png` y mapa interactivo en `docs/E2/mapa_distribucion.html`.
 
-Ver detalles completos en [docs/etica-datos.md](docs/etica-datos.md), [docs/E2/ENTREGA.md](docs/E2/ENTREGA.md), [docs/E3/ENTREGA.md](docs/E3/ENTREGA.md) y [docs/E3/datasheet.md](docs/E3/datasheet.md).
+---
+
+## Demo Day, Pitch y Cierre del Proyecto (E4)
+
+1. **Pitch Oficial de 7 Minutos:** Guion palabra por palabra estructurado minuto a minuto en `docs/E4/PITCH.md`.
+2. **Presentación Interactiva:** Diapositivas en HTML5 autónomas listas para proyectar en pantalla completa en `docs/E4/diapositivas.html`.
+3. **Guía de Live Demo y Preguntas de Jurado:** Paso a paso para demostración en consola en `docs/E4/demo-en-vivo.md` y matriz de defensa ante el jurado en `docs/E4/preguntas-frecuentes-jurado.md`.
+4. **Reporte Técnico Ejecutivo:** Documento formal compilado en PDF de 6 páginas con manual de reproducción para terceros y modelo de sostenibilidad en `docs/reporte-final.pdf`.
+
+Ver detalles completos en [docs/etica-datos.md](docs/etica-datos.md), [docs/E2/ENTREGA.md](docs/E2/ENTREGA.md), [docs/E3/ENTREGA.md](docs/E3/ENTREGA.md), [docs/E4/ENTREGA.md](docs/E4/ENTREGA.md) y [docs/reporte-final.pdf](docs/reporte-final.pdf).
