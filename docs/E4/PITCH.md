@@ -1,117 +1,62 @@
 # Guion Oficial de Pitch · Demo Day (7 Minutos)
 ## Observatorio de Ciberseguridad e Infraestructura PYME de Colima
 
-* **Ponente:** Diego Vargas  
-* **Tiempo asignado:** 7:00 minutos de presentación + 5:00 minutos de preguntas cruzadas  
-* **Audiencia:** Jurado Docente de Ingeniería en Sistemas Computacionales / Informática · TecNM Colima  
-* **Objetivo:** Demostrar el valor técnico, rigor metodológico, viabilidad de ingeniería y modelo de sostenibilidad del observatorio de datos.
+* **Autor y Ponente:** Diego Vargas Pérez Arce *(Trabajo individual)*
+* **Tiempo asignado:** `7:00` minutos de exposición + `5:00` minutos de preguntas cruzadas
+* **Audiencia:** Jurado Docente (Ingeniería de Datos · Análisis Estadístico · Calidad en los SI) · TecNM Colima
+* **Estrategia Visual:** Alternar `docs/E4/diapositivas.html` (contexto/cierre) con la **página pública de Streamlit (`tablero/app.py`)** en vivo y [reporte-inteligencia-cliente.pdf](file:///C:/Dev2/observatorio-pymes/observatorio-pymes/docs/reporte-inteligencia-cliente.pdf).
 
 ---
 
-### Cronograma de Tiempo (Timing Breakdown)
+### Cronograma de Tiempo
 
-| Minuto | Bloque Temático | Diapositiva / Elemento Visual | Enfoque Principal |
+| Minuto | Bloque Temático | Pantalla / Recurso | Enfoque Principal |
 | :---: | :--- | :--- | :--- |
-| **0:00 - 1:00** | 1. El Problema Oculto de las PYMES | Slide 1 & 2 (Portada y Problema) | Contexto de Colima: sector agroquímico, invisibilidad del riesgo digital y falta de equipos TI. |
-| **1:00 - 2:15** | 2. La Solución: Arquitectura Medallion | Slide 3 (Arquitectura de Datos) | De Bronze (NVD, KEV, DENUE) a Silver (Pandera, GeoPandas) y Gold (Series temporales). |
-| **2:15 - 3:30** | 3. Demostración en Vivo (Live Demo) | Terminal / VS Code / Mapa Leaflet | Ejecución de pipeline, verificación de calidad en tiempo real y visualizador geoespacial. |
-| **3:30 - 4:45** | 4. Hallazgos Analíticos y Linaje | Slide 4 & 5 (Hallazgos y Linaje) | 2,019 CVEs, correlación KEV/ransomware, 100 % de linaje criptográfico trazable. |
-| **4:45 - 5:45** | 5. Optimización y Publicación Abierta | Slide 6 (Optimización E3) | +65.5 % velocidad (`np.select`), -76.8 % almacenamiento (Parquet) y dataset CC BY 4.0. |
-| **5:45 - 7:00** | 6. Modelo de Sostenibilidad y Cierre | Slide 7 (Sostenibilidad y Cierre) | Modelo B2B/B2G: alertas tempranas para CANACINTRA, aseguradoras y gobierno estatal. |
+| **0:00 - 1:00** | 1. El Problema Oculto en Colima | Slide 1 y 2 | `119` PYMES químicas (`79.8 %` microempresas sin TI), falsa sensación de seguridad y 6 familias tecnológicas. |
+| **1:00 - 2:00** | 2. Arquitectura Medallion + Calidad | Slide 3 | `Bronze -> Silver -> Gold -> Public`, Pandera + cuarentena (`0` errores), Cero PII y linaje `100 %`. |
+| **2:00 - 4:30** | 3. Demo en Vivo: Tablero Streamlit | **Página Streamlit (`tablero/app.py`)** | Pestaña 1 (**Sello TDL** `95.04 %` disp.), Pestaña 2 (**Holt-Winters** `283->427`), Pestaña 3 (**ANOVA $2^3$ & `3.96x`**), Pestaña 4 (**Mapa Colima + PCA `75.06 %`**). |
+| **4:30 - 5:45** | 4. Laboratorio Estadístico y Normas ISO | Slide 5 y 6 | `Ljung-Box p=0.927`, `Parquet F=115.33`, `MANOVA Pillai p=5.86e-19`, `IEEE 730`, `ISO 25010 (9.63/10)` / `25012 (100 %)`, PSP (`31.08 h`). |
+| **5:45 - 7:00** | 5. Reporte Cliente (2 p.), Negocio y Cierre | Slide 7 y 8 + **PDF Cliente 2 págs.** | 4 recomendaciones gerenciales, dataset `CC-BY-4.0`, modelo B2B/B2G y cierre con etiqueta `e4`. |
 
 ---
 
-### Libreto Palabra por Palabra (Script Detallado)
+### Libreto Palabra por Palabra
 
-#### Minuto 0:00 – 1:00 | Bloque 1: El Problema Oculto en las PYMES de Colima
-> *(Diapositiva 1 en pantalla: Portada institucional del Observatorio)*
+#### Minuto 0:00 – 1:00 | Bloque 1: Problema Regional
+> *(Diapositiva 1 y 2 en pantalla)*
 >
-> "Buenos días, miembros del jurado y profesores evaluadores. Soy Diego Vargas y hoy presento el **Observatorio de Ciberseguridad e Infraestructura para PYMES de Colima**."
+> "Buenos días, miembros del jurado. Soy **Diego Vargas Pérez Arce** y presento como proyecto individual el **Observatorio de Ciberseguridad e Infraestructura para PYMES de Colima**.
 >
-> *(Cambio a Diapositiva 2: El Problema)*
->
-> "En nuestro estado, el sector agroquímico y de distribución de fertilizantes y plaguicidas representa una columna vertebral de la economía. Sin embargo, el **79.8 % de estas empresas son microempresas** de menos de cinco empleados. No tienen departamento de sistemas ni analistas de seguridad; operan con módems comerciales, cámaras IP básicas, paquetería Office y software contable como CONTPAQi.
->
-> El paradigma tradicional asume que si una pyme no reporta ataques, es porque no está en riesgo. La realidad empírica es la opuesta: **no reportan incidentes porque carecen de telemetría para detectarlos**. Ante esta ceguera operativa, creamos una plataforma de ingeniería de datos capaz de diagnosticar y pronosticar la exposición tecnológica continua de nuestro ecosistema empresarial."
+> En nuestro estado operan **119 empresas dedicadas al comercio químico y agroindustrial** según el INEGI, y el **79.8 % son microempresas** de cero a cinco empleados. No tienen departamento de sistemas ni presupuestos de ciberseguridad; asumen que están a salvo porque nunca ven alertas, pero en realidad carecen de telemetría. En lugar de invadir sus redes privadas, construí un observatorio no invasivo que monitorea las 6 familias de tecnología que realmente usan: **Windows y Office**, cámaras IP, módems, herramientas de soporte remoto, impresoras y Contpaqi."
 
----
+#### Minuto 1:00 – 2:00 | Bloque 2: Arquitectura Medallion y Gobernanza
+> *(Diapositiva 3 en pantalla)*
+>
+> "Toda la ingeniería sigue el patrón **Medallion**:
+> En **Bronze** capturamos de forma automatizada fuentes reales —**NIST NVD v2.0**, **CISA KEV** e **INEGI DENUE**— selladas con hashes SHA-256.
+> En **Silver** limpiamos `803` duplicados para quedarnos con **2,024 CVEs válidos** protegidos por contratos **Pandera** con desvío a cuarentena (`0` registros defectuosos reales) y disociación total de identidad: eliminamos razones sociales, teléfonos y correos, reemplazándolos por seudónimos `PYME-DIST-COL-001` a `119`.
+> Y en **Gold** construimos **61 meses continuos (`2021-11` a `2026-11`)**, `366` observaciones con **100 % de linaje rastreable** y diccionario documentado."
 
-#### Minuto 1:00 – 2:15 | Bloque 2: Arquitectura Medallion y Rigor de Datos
-> *(Cambio a Diapositiva 3: Arquitectura Medallion)*
+#### Minuto 2:00 – 4:30 | Bloque 3: Demostración en Vivo sobre la Página de Streamlit
+> *(Cambiar de pestaña al **Tablero Público en Streamlit**)*
 >
-> "¿Cómo resolvemos esto sin invadir las redes privadas de las empresas? Implementando una arquitectura por capas **Medallion**:
->
-> 1. En la **Capa Bronce**, integramos tres fuentes institucionales de alta especialización: la base nacional de vulnerabilidades del NIST (**NVD**), el catálogo de explotaciones activas y ransomware de **CISA KEV**, y el censo económico **DENUE de INEGI**. Todo se ingesta de forma incremental con firmas SHA-256.
-> 2. En la **Capa Silver**, aplicamos una **Puerta de Calidad Automática con Pandera**. Los registros se validan en modo perezoso; los datos corruptos nunca se eliminan silenciosamente, sino que son segregados a una cuarentena forense. Además, mediante **GeoPandas**, proyectamos las coordenadas geográficas a **UTM Zona 13N** para calcular distancias métricas reales de accesibilidad logística, disociando el 100 % de nombres comerciales bajo una estricta política de **Cero Datos Personales**.
-> 3. En la **Capa Oro**, generamos series mensuales estructuradas (2021-2026) tratadas con Winsorización contra atípicos, normalizadas y listas para modelos predictivos."
+> "Para que un tomador de decisiones no dependa de una terminal, todo converge en este **tablero público en Streamlit**:
+> 1. *(Pestaña 1 — Resumen & Sello TDL)* Aquí vemos las cuatro métricas principales y nuestro tablero del **Sello TDL**: **95.04 % de disponibilidad medida en GitHub Actions**, **100 % de completitud en Capa Oro** bajo ISO/IEC 25012, **76 % de cobertura** en `39` pruebas automáticas y **0 secretos expuestos** con Gitleaks.
+> 2. *(Pestaña 2 — Pronóstico)* Aquí traducimos el laboratorio de series de tiempo a lenguaje de negocio: tras comparar SES, Holt, Holt-Winters y ARIMA sobre los últimos 12 meses, ganó **Holt-Winters** (`RMSE = 98.245`) con ruido blanco validado por **Ljung-Box (`p = 0.927`)**, proyectando un repunte de **283 a 427 alertas mensuales** para los próximos seis meses. Además comprobamos que el **73.6 % de las fallas (`1,490` de `2,024`)** ocurren en Windows y Office cotidiano, no solo en ERP especializados.
+> 3. *(Pestaña 3 — Experimento & Optimización)* Aquí demostramos con un diseño factorial $2^3$ aleatorizado y un ANOVA $3 \times 3$ que migrar a **Apache Parquet Snappy** es estadísticamente dominante (`F = 115.33, p = 3.84e-8`), logrando **3.96x mayor velocidad** en discretización Gold (`11.38 → 2.87 ms`), **-76.73 % de espacio en disco** y **15.67 MB de RAM pico** medidos con `tracemalloc`.
+> 4. *(Pestaña 4 — Mapa Colima & PCA)* Y en territorio vemos las `119` PYMES distribuidas en los `10` municipios —con **Tecomán (`40`) y Colima (`27`)** concentrando más de la mitad—, junto al **mapa multivariado PCA** donde dos componentes explican el **`75.06 %` de la varianza** y el **MANOVA con Traza de Pillai robusta (`p = 5.86e-19`)** confirma perfiles distintos entre amenaza cotidiana y olas de explotación activa.
+> 5. *(Pestaña 5 — Datos Abiertos)* Finalmente, cualquier investigador puede descargar aquí mismo los datasets certificados con licencia **`CC-BY-4.0`**."
 
----
+#### Minuto 4:30 – 5:45 | Bloque 4: Rigor Estadístico y Calidad (IEEE 730, ISO, PSP)
+> *(Diapositiva 5 y 6 en pantalla)*
+>
+> "Detrás del tablero, el **Sello TDL** se sustenta en auditoría formal de código y datos:
+> * **Análisis Estadístico:** Ningún modelo se aceptó sin **Puerta de Calidad 3**: validación de residuos por Ljung-Box en series, Levene y Durbin-Watson en el factorial $2^3$, y pruebas de normalidad multivariada Mardia y Henze-Zirkler que activaron automáticamente la **Traza de Pillai** cuando detectaron asimetría natural.
+> * **Calidad en los Sistemas de Información:** Documentamos el **Plan SQA IEEE 730**, calculamos **`MTBF = 526.38 h` y `MTTR = 27.45 h`** directamente de las corridas de GitHub Actions, evaluamos las 8 características de **ISO/IEC 25010 (`9.63/10`)**, comprobamos **MoProSoft/CMMI**, cerramos `5` hallazgos en auto-auditoría interna (`0` críticos abiertos) y llevamos disciplina **PSP** completa (`31.08 h` medidas y `5` defectos corregidos en `45 min`)."
 
-#### Minuto 2:15 – 3:30 | Bloque 3: Demostración en Vivo (Live Demo)
-> *(Diego cambia de pantalla y proyecta VS Code / Terminal)*
+#### Minuto 5:45 – 7:00 | Bloque 5: Reporte al Cliente, Sostenibilidad y Cierre
+> *(Mostrar `docs/reporte-inteligencia-cliente.pdf` y Diapositiva 7 y 8)*
 >
-> "Para que vean que esto no es una simulación estática, observemos el pipeline en tiempo real. Ejecutaré nuestro comando de validación y benchmarking:
+> "Finalmente, este es nuestro **Reporte Ejecutivo para Gerencia de exactamente 2 páginas**: resume los 3 hallazgos principales y entrega 4 acciones inmediatas de bajo costo —parcheo quincenal en Windows/Office, aislamiento de cámaras IP/módems, doble factor en soporte remoto y jornadas focalizadas en Tecomán, Colima y Manzanillo—.
 >
-> ```bash
-> python src/benchmark/benchmark_optimizacion.py
-> ```
->
-> *(El script corre en ~12 segundos en la terminal mostrando las métricas)*
->
-> "En este momento, el motor lee Capa Bronce, ejecuta la validación con Pandera, calcula el linaje criptográfico y genera las tablas Gold y Parquet. Noten la consola: **0 errores no controlados**.
->
-> Ahora abramos el visualizador geoespacial interactivo generado automáticamente:"
->
-> *(Diego abre en el navegador `docs/E2/mapa_distribucion.html`)*
->
-> "Aquí observamos las **119 unidades económicas de distribución química** en los 10 municipios de Colima. Al interactuar con el mapa, cada punto muestra su seudónimo `PYME-DIST-COL-XXX`, estrato laboral y distancia métrica al centro comercial de la capital, permitiendo cruzar la concentración geográfica de Tecomán y Manzanillo con la criticidad de los dispositivos que operan."
-
----
-
-#### Minuto 3:30 – 4:45 | Bloque 4: Hallazgos Analíticos y Linaje Criptográfico Total
-> *(Regreso a la presentación: Diapositiva 4 y 5: Hallazgos y Trazabilidad)*
->
-> "Entre los hallazgos analíticos más reveladores descubrimos que:
->
-> * Analizamos **2,019 vulnerabilidades únicas** en las 6 familias tecnológicas de las PYMES.
-> * Las mayores amenazas provienen del vector de red en infraestructura perimetral (módems y cámaras IP), donde se detectaron vulnerabilidades críticas catalogadas en CISA KEV con **explotación activa en campañas de ransomware**.
->
-> Pero un observatorio de calidad no sirve si los datos no son auditables. Por ello, el **100 % de los registros de la Capa Oro tienen linaje criptográfico verificable**. Cada fila porta su identificador SHA-256 único, su archivo Bronce de origen y su fecha exacta de ingesta UTC. Si un auditor o científico de datos cuestiona una métrica de riesgo del año 2024, podemos rastrearla en segundos hasta el paquete `.json.gz` crudo del cual provino."
-
----
-
-#### Minuto 4:45 – 5:45 | Bloque 5: Optimización de Ingeniería y Publicación Abierta (E3)
-> *(Cambio a Diapositiva 6: Optimización y Dataset Abierto)*
->
-> "En la etapa E3 elevamos el pipeline a estándares de producción industrial:
->
-> 1. **Vectorización:** Sustituimos bucles fila por fila en Pandas por lógica vectorizada con `np.select`, logrando una aceleración de **3.54x (+65.6 % más veloz)** en el cálculo de riesgo.
-> 2. **Huella de Memoria RAM:** Mediante downcasting de precisión y conversión de columnas a tipos categóricos, redujimos el consumo de memoria en **41.4 % en Capa Oro**, conteniendo el pico global del pipeline en apenas **12.4 MB** mediante `tracemalloc`.
-> 3. **Almacenamiento Columnar en Apache Parquet:** Redujimos el peso en disco en **76.8 % en Silver** y **59.6 % en Gold**, acelerando las consultas de lectura hasta **2.56 veces**.
->
-> Y no nos quedamos los datos: publicamos el conjunto curado en `data/public/` bajo licencia **Creative Commons Attribution 4.0 (CC BY 4.0)**, con catálogo legible por máquina `metadata.json` y una ficha técnica internacional **Datasheet for Datasets** según la metodología de Gebru et al. de ACM."
-
----
-
-#### Minuto 5:45 – 7:00 | Bloque 6: Modelo de Sostenibilidad, Aprendizaje y Cierre
-> *(Cambio a Diapositiva 7: Modelo de Negocio y Cierre)*
->
-> "¿Cómo se sostiene este observatorio en el mundo real? Diseñamos un **modelo de sostenibilidad de triple impacto**:
->
-> 1. **Suscripción B2B para Cámaras Empresariales:** Convenios con CANACINTRA y COPARMEX Colima para emitir boletines mensuales de alerta temprana sobre equipos que las pymes agremiadas deben parchar de emergencia.
-> 2. **Alianzas con Aseguradoras y Proveedores de Internet (ISPs):** Proveer índices actuariales de ciber-riesgo regional y apoyar a ISPs locales (como Totalplay o Telmex) en la detección preventiva de routers residenciales obsoletos asignados a negocios.
-> 3. **Fondos de Ciencia Aplicada:** Financiamiento gubernamental para mitigación de riesgo en infraestructura crítica agroindustrial.
->
-> En conclusión: este proyecto no fue un simple ejercicio de clase; fue la construcción de un sistema de datos robusto, resiliente, ético y completamente automatizado vía GitHub Actions que protege el valor económico de nuestro estado.
->
-> Muchas gracias. Quedo a su entera disposición para la sesión de preguntas cruzadas."
-
----
-
-### Recomendaciones Tácticas para el Pitch
-
-1. **Postura y Voz:** Mirar a los ojos a los evaluadores docentes. Voz firme y pausada. Evitar muletillas como "ehh", "este".
-2. **Control de Tiempo con Cronómetro:** Tener el celular en modo avión con cronómetro a la vista en el atril o mesa.
-   - Si al minuto 2:00 no has empezado la demo en vivo, pasa de inmediato a ella.
-   - Si al minuto 5:00 vas terminando optimización, estás en tiempo perfecto para rematar con el modelo de negocio.
-3. **Manejo de la Demo en Vivo:** Mantener abierta la terminal de VS Code y el navegador con la pestaña lista de `docs/E2/mapa_distribucion.html` para no perder segundos valiosos cargando ventanas.
+> Operar todo en GitHub Actions y Apache Parquet tiene costo marginal cercano a cero, haciéndolo viable para cámaras empresariales como CANACINTRA o COPARMEX, aseguradoras e ISPs regionales. Soy Diego Vargas Pérez Arce; el código, notebooks, tablero y datos abiertos quedan publicados bajo la etiqueta oficial **`e4`**. Muchas gracias, quedo atento a sus preguntas."

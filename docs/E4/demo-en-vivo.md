@@ -1,88 +1,52 @@
 # Guía de Demostración en Vivo (Live Demo) · Demo Day
-## Paso a Paso para la Presentación ante el Jurado
+## Secuencia Paso a Paso con Tablero Streamlit + Plan B Local
 
-Esta guía describe con exactitud la secuencia de acciones, comandos y pantallas que Diego Vargas debe proyectar durante los **75 segundos de la demostración en vivo** (minuto 2:15 a 3:30 del Pitch).
-
----
-
-### Preparación Previa (10 minutos antes del Pitch)
-
-1. **Abrir Visual Studio Code:**
-   - Abrir la carpeta raíz: `C:\Dev2\observatorio-pymes\observatorio-pymes`.
-   - Abrir una terminal integrada de PowerShell (`Ctrl + ~`).
-   - Tener abiertas las pestañas clave en el editor para mostrarlas si el jurado lo solicita:
-     * `src/benchmark/benchmark_optimizacion.py`
-     * `docs/E3/datasheet.md`
-     * `data/gold/metricas_optimizacion.csv`
-2. **Abrir el Navegador Web (Chrome o Edge):**
-   - Abrir en una pestaña el archivo local: `docs/E2/mapa_distribucion.html` (o `file:///C:/Dev2/observatorio-pymes/observatorio-pymes/docs/E2/mapa_distribucion.html`).
-   - Abrir en otra pestaña las diapositivas de la presentación: `docs/E4/diapositivas.html`.
-   - Abrir en una tercera pestaña el repositorio público de GitHub: `https://github.com/diegovpa10/auditoria-infraestructura-pymes`.
+* **Autor:** Diego Vargas Pérez Arce *(Trabajo individual)*
+* **Duración dentro del Pitch:** `2:30` minutos recomendados (`minuto 2:00 a 4:30`).
 
 ---
 
-### Secuencia del Live Demo en Vivo (Minuto 2:15 – 3:30)
+### Preparación Previa (15 Minutos Antes del Pitch)
 
-#### Paso 1: Ejecución del Pipeline y Benchmark en Tiempo Real (30 segundos)
-En la terminal integrada de VS Code, ejecutar:
-```bash
-python src/benchmark/benchmark_optimizacion.py
-```
-
-* **Qué verá el jurado:**
-  1. Ejecución del pipeline integral Silver y Gold en consola en menos de 15 segundos.
-  2. Puerta de Calidad Pandera reportando: `0 en cuarentena, 0 errores`.
-  3. Cálculo de benchmarking en tiempo real:
-     ```text
-     === Ejecutando Benchmark Formal de Optimización E3 ===
-     [*] Pipeline Integral: ~13s, RAM pico=12.47 MB, Errores=0
-     [1/4] Discretización CVSS: 100% paridad algorítmica
-     [2/4] Discretización Riesgo Gold: 3.54x más rápida (13.1ms -> 3.7ms)
-     [3/4] Memoria Gold: -41.42% (139 KB -> 81 KB)
-     [4/4] Almacenamiento Silver: -76.84% en disco (Parquet vs CSV)
-     ```
-* **Qué decir:**
-  > *"Observen en la consola: el pipeline completo de datos ejecuta la ingesta, validación estricta y cálculo de linaje criptográfico. El pico de memoria se mantiene estrictamente en 12.4 MB y la tasa de fallos no controlados es cero."*
+1. **Despertar el Tablero Público en Streamlit Community Cloud:**
+   - Abre la URL pública de tu app en **Chrome o Edge** `10–15` minutos antes de exponer para sacarla del estado de suspensión (*sleep*).
+   - Deja abiertas en el navegador estas 4 pestañas listas:
+     1. **Tablero Público en Streamlit** (`https://<tu-app>.streamlit.app` o respaldo local `http://localhost:8501`).
+     2. **Diapositivas de Apoyo:** `docs/E4/diapositivas.html`.
+     3. **Reporte Cliente (2 páginas):** `docs/reporte-inteligencia-cliente.pdf`.
+     4. **Repositorio y GitHub Actions:** `https://github.com/diegovpa10/auditoria-infraestructura-pymes/actions`.
+2. **Respaldo Local en Terminal (Plan B sin internet):**
+   En `C:\Dev2\observatorio-pymes\observatorio-pymes`:
+   ```powershell
+   streamlit run tablero/app.py
+   ```
+   Y en una segunda terminal de PowerShell ten a mano el comando de verificación rápida por si el jurado pide ver ejecución en consola:
+   ```powershell
+   python -m ruff check src tests laboratorio tablero ; python -m coverage run -m unittest discover -s tests ; python -m coverage report --fail-under=60
+   ```
 
 ---
 
-#### Paso 2: Demostración del Mapa Cartográfico Interactivo (30 segundos)
-Cambiar a la ventana del navegador con `Alt + Tab` y mostrar `docs/E2/mapa_distribucion.html`:
+### Secuencia en Vivo Frente al Jurado
 
-* **Acción en pantalla:**
-  1. Mostrar el mapa de calor con los 10 municipios de Colima.
-  2. Hacer zoom sobre el municipio con mayor concentración: **Tecomán** (40 establecimientos) y **Colima** (27 establecimientos).
-  3. Hacer clic sobre un marcador de punto individual (círculo azul o naranja).
-  4. Mostrar el tooltip emergente:
-     - `ID: PYME-DIST-COL-042`
-     - `Actividad: Comercio al por mayor de fertilizantes y plaguicidas`
-     - `Estrato: 0 a 5 personas`
-     - `Distancia a Capital: 43.2 km`
-* **Qué decir:**
-  > *"Aquí vemos las 119 unidades agroquímicas de Colima. Cada marcador respeta de manera inviolable la política de Cero Datos Personales: nombres y razones sociales fueron disociados en identificadores neutrales. Cruzamos las coordenadas con GeoPandas para calcular la distancia real en kilómetros mediante proyección UTM 13N."*
+#### 1. Pestaña 1: Resumen Ejecutivo & Sello TDL (`30 seg`)
+- En la barra lateral muestra los filtros por familia tecnológica y las **3 Puertas de Calidad Activas** (`Pandera: 0 cuarentena`, `CI: Ruff + 39 tests + Gitleaks`, `Supuestos: Ljung-Box p=0.927 / Pillai`).
+- Señala las 4 tarjetas principales (**`2,024` CVEs**, **`119` PYMES Colima**, **`95.04 %` disponibilidad CI**, **`100 %` completitud Gold** ISO 25012) y la matriz de cumplimiento **Sello TDL**.
 
----
+#### 2. Pestaña 2: Pronóstico de Series de Tiempo (`30 seg`)
+- Muestra el recuadro verde en lenguaje gerencial (**`Holt-Winters`**, `RMSE = 98.245`, repunte de **`283` a `427` CVEs/mes**).
+- Señala la tabla comparativa contra `Holt`, `ARIMA(0,1,2)` y `SES`, junto al resultado **Puerta 3 (`Ljung-Box p(12) = 0.9274 > 0.05`)**.
 
-#### Paso 3: Demostración de Almacenamiento Columnar Parquet y Datos Públicos (15 segundos)
-En VS Code, desplegar el explorador de archivos en la carpeta `data/public/`:
+#### 3. Pestaña 3: Experimento Factorial $2^3$ y Optimización Medida (`30 seg`)
+- Explica que la adopción de **Parquet Snappy** no fue intuitiva sino demostrada en experimento aleatorizado (`F = 115.33, p = 3.84e-8`; confirmación `228.10 ± 4.99 ms`).
+- Señala la tabla de **Antes vs. Después**: **`3.96x`** velocidad Gold (`11.38 → 2.87 ms`), **`-76.73 %`** disco Silver y **`-41.28 %`** RAM Gold.
 
-* **Acción en pantalla:**
-  1. Señalar los archivos duales: `observatorio_pymes_ciberseguridad_colima.csv` y `.parquet`.
-  2. Abrir brevemente `data/public/metadata.json` y señalar la licencia `CC-BY-4.0` y los hashes `sha256`.
-* **Qué decir:**
-  > *"Todos los datasets curados están listos para que cualquier investigador o empresa los consuma en CSV o Apache Parquet bajo licencia abierta CC-BY-4.0 con verificación criptográfica SHA-256."*
+#### 4. Pestaña 4 y 5: Mapa DENUE Colima, PCA/MANOVA y Datos Abiertos (`30 seg`)
+- Interactúa brevemente con el mapa Leaflet (`Tecomán 40`, `Colima 27`, `Manzanillo 13`) y señala el gráfico **PCA (`PC1 + PC2 = 75.06 %`)** + **MANOVA (`Traza de Pillai p = 5.86e-19`)**.
+- Termina en Pestaña 5 mostrando los botones de descarga directa y hashes SHA-256 bajo licencia **`CC-BY-4.0`**, antes de mostrar las 2 páginas de `docs/reporte-inteligencia-cliente.pdf`.
 
 ---
 
-### Plan de Contingencia (Por si ocurre algún imprevisto)
-
-* **¿Se va el internet o falla/limita una API externa durante el Demo Day?**
-  - **Plan B Técnico:** El observatorio opera 100 % localmente a partir de los snapshots reales cacheados en Capa Bronce (`data/bronze/`), garantizando la ejecución completa de Silver, Gold, Puerta de Calidad Pandera y Benchmark sin depender de red ni límites de tasa en vivo.
-* **¿Fallo en la terminal o bloqueo de proceso?**
-  - Si por alguna razón la terminal se congela, tener a mano el comando rápido de pruebas unitarias:
-    ```bash
-    python -m unittest tests/test_optimizacion_dataset.py
-    ```
-    Este corre en apenas 0.4 segundos y muestra 10/10 pruebas OK.
-* **¿El proyector no reconoce la resolución?**
-  - En el navegador presionar `Ctrl + 0` para restaurar zoom 100 % o `F11` para pantalla completa.
+### Plan B Instantáneo (Contingencia Técnica en Vivo)
+- **Si Streamlit Cloud entra en suspensión o falla el Wi-Fi del aula:** Cambia de pestaña a `http://localhost:8501` corriendo localmente con `streamlit run tablero/app.py` (tarda `0` segundos en cargar desde `data/gold/` y `data/public/` locales).
+- **Si un evaluador solicita evidencia de CI / APIs caídas:** Abre `docs/E3/plan-b-resiliencia.md` y muestra cómo el pipeline opera en modo autónomo con caché inmutable Bronze y hashes deterministas LF.

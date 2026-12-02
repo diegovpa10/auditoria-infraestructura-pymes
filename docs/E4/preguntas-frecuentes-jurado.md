@@ -1,96 +1,56 @@
 # Banco de Preguntas Cruzadas y Defensas Técnicas · Demo Day
-## Preparación para los 5 Minutos de Preguntas del Jurado Docente
+## Preparación para los 5 Minutos de Preguntas del Jurado (3 Materias)
 
-Este documento recopila las **10 preguntas más probables y difíciles** que el jurado evaluador de Ingeniería de Datos y Calidad de Software formulará durante los 5 minutos de preguntas cruzadas, con las respuestas técnicas precisas y fundamentadas en el código del repositorio.
+**Autor:** Diego Vargas Pérez Arce *(Trabajo individual)*
 
----
-
-### Pregunta 1: Arquitectura y Calidad de Datos
-**Jurado:** *"¿Por qué implementaron una cuarentena en lugar de simplemente filtrar o descartar los registros que no cumplían el esquema de Pandera con `dropna()`?"*
-
-**Respuesta Técnica:**
-> "Descartar datos silenciosamente con `dropna()` es una pésima práctica en ingeniería de datos porque induce sesgos de atrición y oculta fallos de ingesta o cambios imprevistos en las APIs proveedoras. En nuestro observatorio, la función `validar_con_cuarentena()` en `src/silver/calidad.py` captura los fallos de Pandera con `lazy=True`. Los registros anómalos son segregados automáticamente a `data/cuarentena/` conservando el motivo exacto del fallo, la regla rota, la etapa y un timestamp UTC. Esto permite hacer auditoría forense sin contaminar las capas analíticas y sin perder trazabilidad."
+Este banco reúne las **12 preguntas técnicas más probables** que formularán los docentes de **Ingeniería de Datos**, **Análisis Estadístico para Ciencia de Datos** y **Calidad en los Sistemas de Información**, con respuestas precisas respaldadas en el código y resultados reales del repositorio.
 
 ---
 
-### Pregunta 2: Privacidad y Legislación
-**Jurado:** *"El censo DENUE de INEGI es información pública. ¿Por qué se tomaron la molestia de anonimizar los nombres de los establecimientos?"*
+## Bloque I — Ingeniería de Datos
 
-**Respuesta Técnica:**
-> "Aunque el DENUE es un censo público, en las microempresas mexicanas la razón social o el nombre comercial con frecuencia coincide con el nombre de una persona física (por ejemplo, 'Ferretería y Agroquímicos Juan Pérez'). Si nosotros asociamos el nombre de una persona física con un perfil de alta vulnerabilidad a ransomware, estaríamos vulnerando la Ley Federal de Protección de Datos Personales (LFPDPPP) y exponiendo a ese negocio a ataques dirigidos. Aplicamos el principio de minimización y disociación determinista (`PYME-DIST-COL-XXX`), garantizando un entorno ético de Cero Datos Personales conforme a nuestra declaración en `docs/etica-datos.md`."
+### 1. ¿Por qué usar cuarentena en Pandera en lugar de `dropna()`?
+> "Eliminar registros con `dropna()` introduce sesgo de atrición silencioso y oculta fallos cuando cambia una API externa. En `src/silver/calidad.py`, `validar_con_cuarentena()` ejecuta Pandera con `lazy=True` y desvía cualquier registro que rompa una regla a `data/cuarentena/` con regla violada, columna y timestamp UTC. En la corrida productiva tenemos **0 en cuarentena**, y la puerta está probada con inyección de fallos sintéticos en `tests/`."
 
----
+### 2. Si el DENUE de INEGI es público, ¿por qué anonimizan las empresas?
+> "Porque en microempresas (`79.83 %` de las `119` unidades en Colima) la razón social suele contener el nombre de una persona física. Publicar un nombre real asociado a exposición crítica a ransomware vulneraría la LFPDPPP y habilitaría ataques dirigidos. En Silver aplicamos disociación irreversible determinista (`PYME-DIST-COL-001` a `119`) y documentamos Cero Datos Personales en `docs/etica-datos.md` y en los usos prohibidos del `datasheet.md`."
 
-### Pregunta 3: Sesgos y Representatividad
-**Jurado:** *"¿Cómo manejan el sesgo de que las fuentes como NVD solo reportan vulnerabilidades divulgadas y CISA KEV solo exploits conocidos?"*
+### 3. ¿Cómo demuestran que los 366 registros Gold vienen de fuentes reales y no son sintéticos?
+> "Por trazabilidad criptográfica al `100 %`: `data/gold/linaje_registros.csv` y `trazabilidad_cve_oro.csv` enlazan cada fila analítica con su archivo comprimido original en `data/bronze/`, su fecha de ingesta UTC y su firma `SHA-256`. Además, `data/public/metadata.json` publica hashes SHA-256 verificables bajo licencia `CC-BY-4.0`."
 
-**Respuesta Técnica:**
-> "Ese es el clásico sesgo de reporte y supervivencia. Lo mitigamos y documentamos explícitamente en el Datasheet:
-> 1. Reconocemos que el observatorio mide la *exposición teórica del parque tecnológico*, no intrusiones consumadas.
-> 2. Cruzamos NVD con CISA KEV mediante la variable `en_kev` y `dias_a_kev`, diferenciando vulnerabilidades teóricas de aquellas que han sido armadas en ataques reales y ransomware.
-> 3. Implementamos diagnóstico formal de valores faltantes (pruebas de Little y regresión logística), concluyendo que los CVSS faltantes corresponden a un mecanismo MAR (Missing at Random) dependiente del estado `vuln_status` de NVD, lo que justificó la imputación por medianas condicionadas por grupo."
+### 4. ¿Qué pasa si en plena ejecución se cae la API del NIST o INEGI?
+> "Documentamos el Plan B en `docs/E3/plan-b-resiliencia.md`: la Capa Bronze conserva copias inmutables comprimidas (`.json.gz` y `.csv`) con reintentos y retroceso exponencial (*backoff*); si una fuente externa responde 429 o 503, el pipeline conmuta de forma segura al último corte validado en Bronze manteniendo disponible el tablero y los cálculos."
 
 ---
 
-### Pregunta 4: Proyección Espacial
-**Jurado:** *"¿Por qué fue necesario reproyectar las coordenadas de WGS84 a UTM Zona 13N en GeoPandas para calcular la distancia a la capital?"*
+## Bloque II — Análisis Estadístico para Ciencia de Datos
 
-**Respuesta Técnica:**
-> "El datum WGS84 (`EPSG:4326`) expresa coordenadas en grados angulares de latitud y longitud. Calcular una distancia euclidiana pitagórica en grados induce un error severo porque un grado de longitud en el ecuador no mide lo mismo que un grado en Colima debido a la curvatura de la Tierra. Al proyectar con GeoPandas a UTM Zona 13N (`EPSG:32613`), trasladamos las coordenadas a un plano métrico conforme donde cada unidad equivale exactamente a un metro terrestre, permitiendo cálculos euclidianos rigurosos y exactos de distancia a los centros logísticos."
+### 5. ¿Por qué ganó Holt-Winters frente a ARIMA(0,1,2) si ARIMA suele ser más complejo?
+> "Porque la complejidad no garantiza menor error fuera de muestra. En `laboratorio/01_series_tiempo.ipynb` reservamos los últimos 12 meses como prueba: `Holt-Winters` obtuvo menor **`RMSE = 98.245`** y **`MAE = 68.478`** frente a `ARIMA(0,1,2)` (`RMSE = 101.056`) y `SES` (`101.464`), gracias a que captura tanto tendencia como patrón estacional aditivo (`err = 11.557 < 11.761`). Y superó la Puerta 3 con **Ljung-Box `p(12) = 0.9274 > 0.05`**, demostrando residuos de ruido blanco."
 
----
+### 6. ¿Qué aporta la correlación cruzada (`CCF`) en el análisis de amenazas?
+> "Mide si un repunte de volumen total anticipa o coincide con fallas críticas. Encontramos **`r = 0.6649` en `lag 0`**, lo que demuestra que las vulnerabilidades críticas suben en el mismo mes que el volumen general: no hay semanas de holgura, por eso recomendamos parchar en ventanas quincenales en lugar de esperar reportes trimestrales."
 
-### Pregunta 5: Optimización de Rendimiento
-**Jurado:** *"En el benchmark reportan que la discretización vectorizada fue más rápida en Capa Oro pero ligeramente más lenta en Silver. ¿Por qué ocurre esto y cómo lo justifican?"*
+### 7. En el experimento factorial $2^3$, ¿cómo saben que la mejora de Parquet no fue ruido del sistema operativo?
+> "Porque aleatorizamos el orden de las `24` corridas agrupadas en `3` bloques de réplica en `laboratorio/02_experimento_factorial.ipynb`, validamos homocedasticidad (`Levene p = 0.578`) e independencia (`Durbin-Watson = 1.6047`) y aislamos la prueba sobre copia temporal. El factor `formato_io` (`Parquet_Snappy` vs `CSV`) arrojó **`F = 115.33` (`p = 3.84e-8`)**, corroborado en el ANOVA $3 \times 3$ (`interacción F = 127.42`) y una corrida de confirmación independiente de `228.10 ± 4.99 ms`."
 
-**Respuesta Técnica:**
-> "Es una excelente observación de ingeniería de bajo nivel. En Capa Oro, la clasificación de riesgo involucra múltiples condiciones booleanas compuestas sobre varias columnas (`conteo_kev`, `cves_criticos`, `cvss_max`, `total_cves`). Iterar fila por fila con `.apply(axis=1)` en Pandas empaqueta 366 Series de Python, lo que genera un gran overhead; allí `np.select` logró una aceleración de **3.54x (+65.6 % más rápido)**.
-> Por el contrario, en Capa Silver la función era un escalar simple sobre una sola columna de 689 filas. El costo fijo de inicializar los arreglos NumPy y evaluar las máscaras booleanas es de fracciones de milisegundo, lo que en muestras diminutas genera un micro-overhead. Sin embargo, en escenarios industriales de millones de registros, la vectorización es asintóticamente superior."
-
----
-
-### Pregunta 6: Almacenamiento Columnar Parquet
-**Jurado:** *"¿Por qué decidieron publicar los datasets en formatos duales CSV y Parquet en lugar de elegir solo uno?"*
-
-**Respuesta Técnica:**
-> "Por un balance deliberado entre interoperabilidad humana y eficiencia computacional.
-> - El **CSV** permite que un tomador de decisiones o funcionario público abra el archivo de inmediato en Microsoft Excel o Google Sheets sin necesidad de librerías especializadas.
-> - El **Apache Parquet con compresión Snappy** reduce el almacenamiento en un **76.8 %** y almacena los metadatos de esquema, tipos y estadísticas de bloque, acelerando la lectura analítica en Python, R o Spark en **2.56x** y preservando tipos categóricos y precisión numérica sin pérdida por parseo de texto."
+### 8. Su prueba Shapiro en latencias de I/O tuvo $p < 0.05$ y en multivariado Mardia/Henze-Zirkler rechazaron normalidad. ¿No invalida eso el ANOVA y el MANOVA?
+> "No, precisamente para eso existe la **Puerta de Calidad 3**:
+> 1. En el factorial $2^3$, ante colas ligeras de tiempo (`Shapiro p = 0.0009`), verificamos homocedasticidad (`Levene p = 0.578`), independencia (`DW = 1.6047`) y tamaño de efecto abrumador (`F = 115.33`), robustecido con confirmación experimental (`228.10 ± 4.99 ms`).
+> 2. En `03_multivariado_pca_manova.ipynb`, al rechazar Mardia y Henze-Zirkler (`p = 0.0`), la puerta descarta criterios frágiles y activa automáticamente la **Traza de Pillai**, reconocida por mantener el error Tipo I en diseños balanceados (`N = 366`), obteniendo significancia contundente (`p = 5.86e-19` en macro-categorías y `p = 4.08e-49` por grupo)."
 
 ---
 
-### Pregunta 7: Linaje Criptográfico
-**Jurado:** *"¿Cómo demuestran que el linaje de la Capa Oro es 100 % verificable hasta la Capa Bronce?"*
+## Bloque III — Calidad en los Sistemas de Información
 
-**Respuesta Técnica:**
-> "Cada registro en Capa Oro contiene las columnas `archivos_origen_bronce`, `fecha_ingesta_bronce`, `sha256_origen_bronce` y la clave determinista:
-> $$\text{id\_linaje} = \text{SHA-256}(\text{grupo} \parallel \text{periodo} \parallel \text{sha256\_bronce})[:16]$$
-> Además, generamos la tabla `data/gold/trazabilidad_cve_oro.csv`, donde los 2,019 registros de vulnerabilidades tienen una correspondencia uno a uno con el nombre del paquete `.json.gz` crudo y el timestamp en que fue descargado por GitHub Actions. Si recalculamos el hash del archivo crudo, coincide bit a bit con el registrado en el linaje."
+### 9. ¿Cómo midieron la disponibilidad del 95.04 % para el Sello TDL? ¿No es un número estimado?
+> "No es estimado: se calculó directamente sobre la bitácora histórica real de GitHub Actions (`.github/workflows/extraer.yml`) en `docs/calidad/plan-sqa-ieee730.md`. Sobre `7` ejecuciones (`6` exitosas y `1` falla en el run `46548198788` por terminadores CRLF/LF entre Windows y Linux), medimos **`MTBF = 526.38 h`**, **`MTTR = 27.45 h`** y **`A = MTBF / (MTBF + MTTR) = 95.04 %`**, superando el mínimo de `95 %`."
 
----
+### 10. ¿Qué hace exactamente su Puerta de Calidad 2 en Integración Continua?
+> "Bloquea cualquier `push` que no cumpla cuatro controles automáticos en Ubuntu: estilo con **`ruff`** (`0` errores), ejecución de **`39` pruebas unitarias** exigiendo cobertura **`>= 60 %`** (actualmente **`76 %`**), auditoría de vulnerabilidades en dependencias con **`pip-audit`** y escaneo de credenciales con **`gitleaks`** (`0` secretos)."
 
-### Pregunta 8: Tratamiento de Datos Atípicos
-**Jurado:** *"¿Por qué utilizaron Winsorización para los atípicos en lugar de eliminarlos del dataset?"*
+### 11. Al ser trabajo individual sin intercambio externo de repositorio, ¿cómo cumplieron la auditoría del Sello TDL?
+> "Lo dejamos documentado con total transparencia en `docs/calidad/cierre-auditoria-madurez-tdl.md`: dado que trabajé de forma individual y sin intercambio cruzado de pares en el grupo, ejecuté una **auto-auditoría técnica trazable** basada en **ISO/IEC 25010 (`9.63/10`)**, **ISO/IEC 25012 (`100 %` completitud Gold)** y los fallos reales de CI, levantando `5` hallazgos (`AUD-01` a `AUD-05`) y cerrándolos todos con evidencia de código y commits (**`0` hallazgos críticos abiertos**)."
 
-**Respuesta Técnica:**
-> "Eliminar atípicos en ciberseguridad es un grave error conceptual: los meses con picos de vulnerabilidades (por ejemplo, el descubrimiento de una falla crítica zero-day en Microsoft o routers) representan la verdadera amenaza cibernética. Si borramos esas filas, deformamos la realidad histórica.
-> Por ello, mantuvimos la columna original `total_cves` para análisis forense y creamos `total_cves_tratado`, donde winsorizamos al límite superior de Tukey ($Q_3 + 1.5 \times \text{IQR}$). Esto estabiliza la varianza para futuros modelos de pronóstico (como ARIMA o Prophet) sin perder la fila del mes."
-
----
-
-### Pregunta 9: Modelo de Negocio y Sostenibilidad
-**Jurado:** *"Este proyecto es un excelente ejercicio académico, pero si terminan la carrera, ¿quién paga los servidores y cómo se mantiene con vida?"*
-
-**Respuesta Técnica:**
-> "El observatorio fue diseñado con un costo marginal cercano a cero mediante una arquitectura serverless: GitHub Actions ejecuta la ingesta semanal gratuita y GitHub Pages aloja los mapas y datasets abiertos.
-> Para monetizar y expandir el proyecto:
-> 1. **Modelo B2B Freemium:** La información macro y el dataset abierto son libres bajo CC BY 4.0; pero el servicio de alertas tempranas personalizadas por modelo específico de router o versión de CONTPAQi se comercializa como suscripción mensual para PYMES y agremiados de CANACINTRA y COPARMEX.
-> 2. **Servicio para Aseguradoras y Bancos:** Venta de reportes de riesgo tecnológico sectorial para fijar primas de pólizas de ciberseguro en el occidente del país."
-
----
-
-### Pregunta 10: Validación y Pruebas Unitarias
-**Jurado:** *"¿Cómo aseguran que los extractores no fallen cuando cambien las APIs del NIST o INEGI?"*
-
-**Respuesta Técnica:**
-> "Contamos con una suite de **26 pruebas unitarias automatizadas** que corren en cada commit mediante CI/CD. Las pruebas operan en un entorno aislado con mocks y datos sintéticos inyectados sin tocar la red, verificando la resiliencia a timeouts, códigos HTTP anómalos y respuestas JSON corruptas. Si una API externa modifica su estructura, la Puerta de Calidad Pandera intercepta el cambio, desvía la carga a cuarentena y alerta en GitHub Actions antes de corromper la Capa Silver o la Capa Oro."
+### 12. ¿Cómo evidencian la disciplina PSP y madurez de proceso?
+> "En `calidad/tiempo-diego.csv` y `calidad/defectos-diego.csv` registré por fases todo el ciclo de ingeniería (**20 sesiones = 1,865 min = `31.08 h`**) y los **5 defectos reales** encontrados y corregidos (`45 min` totales de corrección, `9.0 min` promedio), cruzado con nuestra autoevaluación frente a **MoProSoft** y **CMMI**."
