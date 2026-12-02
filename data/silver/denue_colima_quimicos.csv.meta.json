@@ -1,11 +1,11 @@
 {
-  "ingestado_utc": "2026-11-30T00:30:06.732113+00:00",
+  "ingestado_utc": "2026-12-02T02:52:18.328225+00:00",
   "registros_bronce": 119,
   "registros_silver_validos": 119,
   "registros_cuarentena": 0,
   "municipios_representados": 10,
-  "sha256_silver": "5aa9276073aa19c79838e14a9de6b21f534e158f78214b4c62047233dc90e8b3",
-  "sha256_silver_parquet": "0da5bada5347b5c6a9ceedef9d0e4d3d75d9eca14d35aa3edf5320b0d9a43ff7",
+  "sha256_silver": "5db34eab163016c7bf0d0904cad20de492e3979d25f157590be47bf2e122a5d8",
+  "sha256_silver_parquet": "233324815e958b755bae2e60e1944733a2888effd27f8151ff58d0927bf51da8",
   "tamano_csv_bytes": 40617,
   "tamano_parquet_bytes": 17387
 }

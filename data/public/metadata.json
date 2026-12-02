@@ -2,7 +2,7 @@
   "titulo": "Dataset Curado: Observatorio de Ciberseguridad e Infraestructura PYME de Colima",
   "autor": "Diego Vargas",
   "version": "1.0.0",
-  "fecha_publicacion_utc": "2026-11-30T03:56:27.345802+00:00",
+  "fecha_publicacion_utc": "2026-12-02T02:52:31.170501+00:00",
   "licencia": {
     "nombre": "Creative Commons Attribution 4.0 International",
     "identificador_spdx": "CC-BY-4.0",
@@ -64,8 +64,8 @@
     {
       "archivo": "observatorio_pymes_ciberseguridad_colima.parquet",
       "formato": "Apache Parquet (snappy)",
-      "tamano_bytes": 39938,
-      "sha256": "f3c6884eddfa1d6a8520b2b6e7a8afd8ce2bff19b0d255e941b8db77f8352fee",
+      "tamano_bytes": 39990,
+      "sha256": "d59734100c21776cf258762f1a0a276ad8425b09cc98be222e38020217c03234",
       "descripcion": "Versión binaria columnar optimizada de series temporales mensuales.",
       "filas": 366,
       "columnas": 28
@@ -83,7 +83,7 @@
       "archivo": "observatorio_pymes_geoespacial_colima.parquet",
       "formato": "Apache Parquet (snappy)",
       "tamano_bytes": 17387,
-      "sha256": "0da5bada5347b5c6a9ceedef9d0e4d3d75d9eca14d35aa3edf5320b0d9a43ff7",
+      "sha256": "233324815e958b755bae2e60e1944733a2888effd27f8151ff58d0927bf51da8",
       "descripcion": "Versión columnar optimizada del directorio geoespacial.",
       "filas": 119,
       "columnas": 14
@@ -101,7 +101,7 @@
       "archivo": "observatorio_pymes_municipios_riesgo.parquet",
       "formato": "Apache Parquet (snappy)",
       "tamano_bytes": 9838,
-      "sha256": "2919683de9f41115d915ad344ee56bd211856f86a1474f37d0119f86f5053a67",
+      "sha256": "542079fabf8e389e334f8f24bf7d8413fcd90ceb94445245adcb501ad323feca",
       "descripcion": "Versión columnar optimizada del resumen municipal.",
       "filas": 10,
       "columnas": 13

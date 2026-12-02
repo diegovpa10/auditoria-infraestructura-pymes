@@ -91,3 +91,18 @@ Para cumplir con el propósito de entregar valor analítico a terceros:
    Adoptar Apache Parquet no solo redujo el uso de disco entre 57 % y 77 %, sino que preservó de forma nativa los tipos de datos y los esquemas categóricos, eliminando la necesidad de reconvertir tipos al reingresar los datos al pipeline.
 3. **Ética y Gobernanza como pilares de la publicación de datos:**
    Publicar un dataset abierto no consiste únicamente en subir un archivo CSV. Requiere un contrato social y técnico: licencias inequívocas (CC BY 4.0), límites claros sobre qué usos están prohibidos para evitar daños colaterales a las PYMES estudiadas, y trazabilidad total para que cualquier consumidor pueda auditar el origen primario de cada cifra.
+
+---
+
+## 6. Trazabilidad de Commits y Pre-Auditoría Cruzada
+
+### Enlaces Verificables de Commits (Etapa E0 – E3)
+- **E0 (Estructura e Ingesta Bronce):** [`998dd7d`](https://github.com/diegovpa10/auditoria-infraestructura-pymes/commit/998dd7d) — Configuración inicial, extractores NVD/KEV y GitHub Actions.
+- **E1 (Capas Plata/Oro y Puerta de Calidad Pandera):** [`4a5061d`](https://github.com/diegovpa10/auditoria-infraestructura-pymes/commit/4a5061d) — Limpieza estadística, cuarentena trazable y series mensuales.
+- **E2 (Integración Geoespacial DENUE y Ética):** [`96efcdc`](https://github.com/diegovpa10/auditoria-infraestructura-pymes/commit/96efcdc) — Anonimización de 119 PYMES, proyección UTM 13N y `docs/etica-datos.md`.
+- **E3 (Optimización Medida, Publicación y Datasheet):** [`7100e1c`](https://github.com/diegovpa10/auditoria-infraestructura-pymes/commit/7100e1c) y [`24aa1b2`](https://github.com/diegovpa10/auditoria-infraestructura-pymes/commit/24aa1b2) — Vectorización `np.select`, caché `@lru_cache`, downcasting, Parquet Snappy, `data/public/` con CC BY 4.0 y `docs/E3/datasheet.md`.
+
+### Observaciones Detectadas y Corregidas en Pre-Auditoría Cruzada
+1. **Visibilidad de Licencia en Raíz:** Se añadió el archivo `LICENSE` (CC BY 4.0) en la raíz del repositorio (además de `data/public/LICENSE.txt`) para que GitHub muestre automáticamente el distintivo de licencia abierta.
+2. **Limitaciones Explícitas en Datasheet:** Se incorporó en `docs/E3/datasheet.md` la matriz de justificación técnica (3 preguntas por fuente) y las limitaciones operativas reales (rate limits de NVD, cobertura de CISA KEV y periodicidad censal de INEGI DENUE).
+3. **Plan B Técnico en Demo en Vivo:** Se verificó en `docs/E4/demo-en-vivo.md` el mecanismo de contingencia offline usando snapshots reales cacheados en `data/bronze/` en caso de límite de tasa o caída de red.

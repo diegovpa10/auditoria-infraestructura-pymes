@@ -76,8 +76,8 @@ En VS Code, desplegar el explorador de archivos en la carpeta `data/public/`:
 
 ### Plan de Contingencia (Por si ocurre algún imprevisto)
 
-* **¿Se va el internet en el aula?**
-  - **No hay problema:** El observatorio opera 100 % localmente con datos simulados y cachés locales. Ningún extractor Bronze o script de prueba requiere internet para la demostración en vivo.
+* **¿Se va el internet o falla/limita una API externa durante el Demo Day?**
+  - **Plan B Técnico:** El observatorio opera 100 % localmente a partir de los snapshots reales cacheados en Capa Bronce (`data/bronze/`), garantizando la ejecución completa de Silver, Gold, Puerta de Calidad Pandera y Benchmark sin depender de red ni límites de tasa en vivo.
 * **¿Fallo en la terminal o bloqueo de proceso?**
   - Si por alguna razón la terminal se congela, tener a mano el comando rápido de pruebas unitarias:
     ```bash

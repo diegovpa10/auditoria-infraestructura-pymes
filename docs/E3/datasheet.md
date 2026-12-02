@@ -111,9 +111,14 @@ El dataset publicado comprende tres colecciones complementarias interrelacionada
    - Protocolo: API de consulta geográfica v1.0 (`https://www.inegi.org.mx/app/api/denue/v1/consulta/`).
    - Mecanismo: Extracción acotada por coordenadas circulares y claves geoestadísticas de los 10 municipios de la entidad federativa `06` (Colima) para la actividad SCIAN `464111`.
 
-### Cumplimiento Ético y Legal
-- Las descargas se apegan a los términos de uso y directrices de robots.txt documentados exhaustivamente en [`docs/etica-datos.md`](file:///c:/Dev2/observatorio-pymes/observatorio-pymes/docs/etica-datos.md).
-- Ningún dato fue obtenido mediante elusión de controles de acceso ni scraping invasivo.
+### Cumplimiento Ético, Limitaciones Reales y Justificación Técnica de Fuentes
+- Las descargas se apegan estrictamente a los términos de uso y directrices de `robots.txt` documentados exhaustivamente en [`docs/etica-datos.md`](file:///c:/Dev2/observatorio-pymes/observatorio-pymes/docs/etica-datos.md). Ningún dato fue obtenido mediante elusión de controles de acceso ni scraping invasivo.
+
+| Fuente Especializada | ¿Por qué esta fuente y no otra? | Estructura entregada | Transformación mínima requerida | Limitaciones reales y Rate Limits |
+| :--- | :--- | :--- | :--- | :--- |
+| **NIST NVD API 2.0** | Estándar autoritativo oficial y gratuito del gobierno de EE. UU. para CVEs y puntajes CVSS v3.1/v2.0, sin requerir licencias comerciales. | JSON paginado (`vulnerabilities[].cve`) con fechas ISO, métricas CVSS, CWE y descripciones. | Ventanas $\le 119$ días, deduplicación por `lastModified`, imputación condicional (MAR) y mapeo a 6 grupos PYME. | Ventana máxima de 120 días por consulta; límite de 5 req/30s sin API key (pausa 6.5s) o 50 req/30s con `NVD_API_KEY`. |
+| **CISA KEV Catalog** | Único catálogo gubernamental verificado de vulnerabilidades con **explotación activa confirmada** (Directiva BOD 22-01), evitando ruido de exploits teóricos. | JSON plano (`vulnerabilities[]`) con `cveID`, `dateAdded` y `knownRansomwareCampaignUse`. | Parseo de fechas ISO (`dateAdded`) y cruce determinista por `cveID` para derivar la serie temporal mensual. | Refleja prioridad de infraestructura federal/crítica de EE. UU.; actualizaciones no en tiempo real sino según boletines CISA. |
+| **INEGI DENUE API v1.0** | Fuente estadística oficial del Estado mexicano para unidades económicas registradas, con coordenadas geográficas y código SCIAN verificable. | JSON/CSV tabular de establecimientos con `CLEE`, `codigo_act`, estrato laboral y lat/lon (WGS84). | Eliminación estricta de PII (razón social, teléfono, correo), seudonimización (`PYME-DIST-COL-XXX`) y reproyección UTM 13N (`EPSG:32613`). | Actualización censal periódica (no diaria); posibles rezagos en altas/bajas recientes de microempresas y cobertura exclusiva formal. |
 
 ---
 
