@@ -19,7 +19,7 @@ Las micro, pequeñas y medianas empresas del sector químico en Colima operan co
 | Matriz mensual continua (`Gold`) | **366 filas × 28 cols** (`61` meses `2021-11` a `2026-11`) | `data/gold/series_mensuales.csv` |
 | Pronóstico ganador (`Holt-Winters`) | **RMSE = 98.245**, **Ljung-Box p(12) = 0.9274**, `283 -> 427` CVEs/mes | `data/gold/estadistica_series_resumen.json` |
 | Optimización medida (`E3`) & Factorial (`2³`) | **3.96x** velocidad Gold, **-76.73 %** disco Parquet, **15.67 MB** RAM pico | `data/gold/metricas_optimizacion.csv` |
-| Disponibilidad CI (IEEE 730) & Cobertura | **95.04 %** (`MTBF = 526.38 h`, `MTTR = 27.45 h`), **76 %** cob. (**39** pruebas) | `docs/calidad/plan-sqa-ieee730.md` |
+| Disponibilidad CI (IEEE 730) & Cobertura | **95.04 %** (`MTBF = 526.38 h`, `MTTR = 27.45 h`), **76 %** cob. (**40** pruebas) | `docs/calidad/plan-sqa-ieee730.md` |
 | Calidad ISO/IEC 25010 & 25012 + PSP | **9.63 / 10** en 8 características, **100 %** completitud Gold, **31.08 h / 5 defectos** | `docs/calidad/evaluacion-iso-25010-25012.md` |
 
 ---
@@ -62,15 +62,19 @@ Se implementaron 3 módulos ejecutables (`mod_01_series_tiempo.py`, `mod_02_expe
 ## 4. Calidad de Software, Seguridad, PSP y Sello TDL
 
 - **Plan SQA IEEE 730 y Disponibilidad CI (`docs/calidad/plan-sqa-ieee730.md`):** Matriz de requerimientos verificables (`REQ-01` a `REQ-10`). Medición histórica en `.github/workflows/extraer.yml`: **7 corridas** (6 exitosas, 1 falla diagnosticada y resuelta por terminadores CRLF/LF en `46548198788`), **`MTBF = 526.38 h`**, **`MTTR = 27.45 h`**, **Disponibilidad real `A = 95.04 %`** (`>= 95 %` requerido).
-- **Puerta de Calidad 2 en CI:** Linter **`ruff`** (`0` errores), cobertura **`coverage >= 60 %`** (**76 %** medido sobre `39` pruebas unitarias), **`pip-audit`** sin vulnerabilidades críticas y verificación de secretos **`gitleaks`** (`0` secretos).
+- **Puerta de Calidad 2 en CI:** Linter **`ruff`** (`0` errores), cobertura **`coverage >= 60 %`** (**76 %** medido sobre `40` pruebas unitarias), **`pip-audit`** sin vulnerabilidades críticas y verificación de secretos **`gitleaks`** (`0` secretos).
 - **ISO/IEC 25010 & 25012 (`docs/calidad/evaluacion-iso-25010-25012.md`):** Evaluación medida promedio **`9.63 / 10`** en las 8 características del producto y **`100.0 %`** de completitud en tablas analíticas de Capa Oro, junto con cuadro evolutivo `ISO 9126 -> ISO/IEC 25000 SQuaRE` y relación con `ISO 9001`.
 - **Madurez, Auditoría Interna y PSP (`docs/calidad/cierre-auditoria-madurez-tdl.md`):** Al ser **trabajo individual sin intercambio externo**, se ejecutó auditoría interna formal (`AUD-01` a `AUD-05`, **`0` hallazgos críticos abiertos**). Autoevaluación contra **MoProSoft** y **CMMI**, registro PSP en `calidad/tiempo-diego.csv` (**1,865 min = 31.08 h** en 20 sesiones) y `calidad/defectos-diego.csv` (**5 defectos** resueltos en 45 min total, 9.0 min promedio). Solicitud formal de certificación **Sello TDL** completada.
 
 ---
 
-## 5. Productos Públicos y Reproducción (E4)
+## 5. Productos Públicos, Modelo de Negocio y Reproducción (E4)
 
-1. **Tablero Público Interactivo:** `tablero/app.py` (Streamlit listo para Streamlit Community Cloud, 5 pestañas con Sello TDL, pronóstico, experimento factorial, mapa DENUE Colima, PCA y descargas abiertas).
+1. **Tablero Público Interactivo en Línea:** [`https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/`](https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/) (`tablero/app.py`, 5 pestañas con demo en vivo de Puerta Pandera, Sello TDL, pronóstico, experimento factorial, mapa DENUE Colima, PCA/MANOVA y descargas `CC-BY-4.0`).
 2. **Reporte Ejecutivo para Cliente (2 páginas):** `docs/reporte-inteligencia-cliente.pdf` en lenguaje gerencial no técnico.
 3. **Reporte Técnico PDF:** `docs/reporte-final.pdf` compilado mediante `src/publish/generar_reporte_pdf.py`.
 4. **Relatoría y Guion de Portafolio:** `docs/relatoria-final-E4.md` y `docs/E4/guion-video.md`.
+
+### Modelo Económico Defendible (Precios y Costos en MXN)
+- **Precios propuestos:** Membresía anual para cámaras industriales (`CANACINTRA`/`COPARMEX`) **`$3,500 MXN/mes`** (`$38,000 MXN/año`), auditoría sectorial ISPs **`$6,000 MXN/mes`**, suscripción actuarial ciberseguros **`$8,500 MXN/mes`**, y paquete PYME individual **`$350 MXN/mes`** (manteniendo tablero base y datos `CC-BY-4.0` abiertos en `$0 MXN`).
+- **Costos de operación mensuales:** Infraestructura `serverless` en GitHub Actions + Streamlit Cloud = **`$0 MXN/mes`** (`$320 MXN/mes` en VPS privado opcional) + curación y soporte (`~2 h/mes`) = **`$1,200 MXN/mes`**. Costo operativo total **`$1,520 MXN/mes`**; **punto de equilibrio: `1` cliente institucional** o `5` PYMES directas.

@@ -13,7 +13,7 @@ RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 if str(RAIZ_PROYECTO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROYECTO))
 
-from tablero.data_loader import cargar_tablas_observatorio
+from tablero.data_loader import cargar_tablas_observatorio, simular_lote_en_vivo
 
 st.set_page_config(
     page_title="Observatorio PYME Colima · Sello TDL",
@@ -51,7 +51,15 @@ def _obtener_datos() -> dict:
 
 
 datos = _obtener_datos()
-df_series = datos["series"]
+if "lote_vivo_activo" not in st.session_state:
+    st.session_state["lote_vivo_activo"] = False
+
+if st.session_state["lote_vivo_activo"]:
+    df_series, df_demo_ok, df_demo_cuar = simular_lote_en_vivo(datos["series"])
+else:
+    df_series = datos["series"]
+    df_demo_ok = pd.DataFrame()
+    df_demo_cuar = pd.DataFrame()
 
 # Barra lateral de filtros
 st.sidebar.header("Filtros del Observatorio")
@@ -65,7 +73,7 @@ df_filtrado = df_series[df_series["grupo"].isin(grupos_sel)].copy()
 st.sidebar.markdown("---")
 st.sidebar.subheader("Puertas de Calidad Activas")
 st.sidebar.success("1. Validación Datos (Pandera): 0 en cuarentena")
-st.sidebar.success("2. Integración Continua (CI): Ruff + 39 tests + Gitleaks")
+st.sidebar.success("2. Integración Continua (CI): Ruff + 40 tests + Gitleaks")
 st.sidebar.success("3. Supuestos Estadísticos: Ljung-Box p=0.927 / Pillai robusta")
 st.sidebar.caption("Licencia Abierta: CC BY 4.0 · TecNM / IT Colima")
 
@@ -81,13 +89,30 @@ tabs = st.tabs([
 # TAB 1: RESUMEN EJECUTIVO Y PUERTAS DE CALIDAD
 # =========================================================
 with tabs[0]:
+    total_cves_vis = int(df_series["total_cves"].sum())
+    delta_txt = f"+{int(df_demo_ok['total_cves'].sum())} validados en vivo (2026-12)" if st.session_state["lote_vivo_activo"] else "6 familias tecnológicas"
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("CVEs Únicos Analizados", "2,024", "6 familias tecnológicas")
-    c2.metric("PYMES Agroquímicas Colima", "119", "10 municipios DENUE")
+    c1.metric("CVEs Analizados (Serie Oro)", f"{total_cves_vis:,}", delta_txt)
+    c2.metric("PYMES Químicas Colima", "119", "10 municipios DENUE")
     c3.metric("Disponibilidad Medida (CI)", "95.04 %", "Meta Sello TDL >= 95 %")
     c4.metric("Completitud Capa Oro", "100.00 %", "0 datos personales (PII)")
 
-    st.subheader("Exposición Mensual Histórica por Familia Tecnológica (2021-11 a 2026-11)")
+    with st.expander("Demo en Vivo E4: Simular Lote Nuevo → Puerta Pandera → Actualizar Tablero", expanded=st.session_state["lote_vivo_activo"]):
+        b1, b2, _ = st.columns([1.4, 1.2, 2.4])
+        if b1.button("Ingestar lote nuevo y validar con Pandera", type="primary"):
+            st.session_state["lote_vivo_activo"] = True
+            st.rerun()
+        if b2.button("Restaurar corte certificado"):
+            st.session_state["lote_vivo_activo"] = False
+            st.rerun()
+        if st.session_state["lote_vivo_activo"]:
+            st.success(
+                f"Puerta Pandera (`esquema_gold`): **{len(df_demo_ok)} registros nuevos (2026-12) aprobados** hacia Capa Oro "
+                f"y **{len(df_demo_cuar)} registro corrupto interceptado** en cuarentena sin detener el tablero."
+            )
+            st.dataframe(df_demo_cuar[["grupo", "periodo", "total_cves", "cvss_promedio", "motivo_cuarentena", "etapa_puerta"]], use_container_width=True, hide_index=True)
+
+    st.subheader("Exposición Mensual Histórica por Familia Tecnológica")
     pivot_mensual = df_filtrado.pivot(index="periodo", columns="grupo", values="total_cves").fillna(0)
     st.line_chart(pivot_mensual)
 
@@ -97,7 +122,7 @@ with tabs[0]:
         tabla_tdl = pd.DataFrame([
             {"Criterio Sello TDL": "Disponibilidad medida de captura", "Umbral Mínimo": ">= 95 %", "Resultado Real": "95.04 % (MTBF 526.38 h)", "Estado": "Cumple"},
             {"Criterio Sello TDL": "Completitud Capa Oro (ISO/IEC 25012)", "Umbral Mínimo": ">= 95 %", "Resultado Real": "100.00 % tablas analíticas", "Estado": "Cumple"},
-            {"Criterio Sello TDL": "Cobertura de pruebas automáticas", "Umbral Mínimo": ">= 60 %", "Resultado Real": "76 % (39 pruebas OK)", "Estado": "Cumple"},
+            {"Criterio Sello TDL": "Cobertura de pruebas automáticas", "Umbral Mínimo": ">= 60 %", "Resultado Real": "76 % (40 pruebas OK)", "Estado": "Cumple"},
             {"Criterio Sello TDL": "Secretos expuestos (Gitleaks)", "Umbral Mínimo": "0", "Resultado Real": "0 secretos", "Estado": "Cumple"},
             {"Criterio Sello TDL": "Hallazgos críticos abiertos", "Umbral Mínimo": "0", "Resultado Real": "0 críticos", "Estado": "Cumple"},
             {"Criterio Sello TDL": "Reproducibilidad multiplataforma", "Umbral Mínimo": "Clonado exacto", "Resultado Real": "CI Verde Windows/Ubuntu", "Estado": "Cumple"},
@@ -219,6 +244,16 @@ with tabs[3]:
         st.pyplot(fig)
         plt.close(fig)
         st.dataframe(datos["manova"], use_container_width=True, hide_index=True)
+        st.markdown(
+            """
+            **Lectura de Negocio del Mapa PCA:**
+            - **Eje horizontal (`PC1`, 50.41 %):** Mide volumen mensual y severidad acumulada. Hacia la derecha aparecen las familias de uso cotidiano (`windows_office`, `camaras_ip`), donde conviene automatizar **parcheo quincenal masivo y respaldo offline**.
+            - **Eje vertical (`PC2`, 24.65 %):** Separa severidad puntual y explotación activa (`KEV`). Valores altos arriba identifican alertas críticas o de soporte remoto que exigen **atención inmediata y MFA**, aunque tengan menor volumen mensual.
+
+            **¿Por qué MANOVA (`Traza de Pillai` y `Wilks`) en vez de 6 ANOVAs separados?**
+            Ejecutar 6 pruebas ANOVA independientes con $\\alpha = 0.05$ inflaría el error global Tipo I a $1 - (1 - 0.05)^6 = 26.49\\,\\%$ e ignoraría la correlación entre volumen, CVSS y explotación KEV. **MANOVA** evalúa conjuntamente las 6 variables manteniendo $\\alpha = 0.05$; ante no normalidad multivariada (Mardia/Henze-Zirkler $p = 0$), nuestra Puerta 3 selecciona **Traza de Pillai** por su robustez estadística.
+            """
+        )
 
 # =========================================================
 # TAB 5: DATOS ABIERTOS, LINAJE Y DESCARGAS

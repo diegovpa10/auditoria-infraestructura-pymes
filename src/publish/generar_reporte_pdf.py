@@ -331,7 +331,7 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
 
     story.append(Paragraph("<b>Paso 1: Instalación y Verificación de Suite de Pruebas Unitarias</b>", h2_style))
     story.append(Paragraph(
-        "Clonar el repositorio, instalar dependencias y ejecutar las 39 pruebas unitarias, linter Ruff y cobertura (&ge; 60 %):",
+        "Clonar el repositorio, instalar dependencias y ejecutar las 40 pruebas unitarias, linter Ruff y cobertura (&ge; 60 %):",
         body_style,
     ))
     story.append(Paragraph(
@@ -565,7 +565,7 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
         ],
         [
             Paragraph("Puerta 2 · Pruebas y Seguridad", body_style),
-            Paragraph("<b>39 pruebas unitarias</b> (unittest), cobertura <b>76 %</b>, Ruff 0 errores, pip-audit y Gitleaks 0 secretos.", body_style),
+            Paragraph("<b>40 pruebas unitarias</b> (unittest), cobertura <b>76 %</b>, Ruff 0 errores, pip-audit y Gitleaks 0 secretos.", body_style),
             Paragraph("Cobertura <b>76 %</b> (&ge; 60 %) y <b>0 secretos</b> · Cumple.", body_style),
         ],
         [
@@ -600,26 +600,26 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
     ))
 
     tabla_negocio = [
-        [Paragraph("<b>Segmento de Clientes</b>", body_style), Paragraph("<b>Propuesta de Valor Específica</b>", body_style), Paragraph("<b>Vía de Monetización</b>", body_style)],
+        [Paragraph("<b>Segmento de Clientes</b>", body_style), Paragraph("<b>Propuesta de Valor Específica</b>", body_style), Paragraph("<b>Precio / Monetización (MXN)</b>", body_style)],
         [
             Paragraph("<b>Cámaras Empresariales</b><br/>(CANACINTRA, COPARMEX, CCE)", body_style),
-            Paragraph("Boletines mensuales y alertas tempranas sobre equipos perimetrales vulnerables en Colima.", body_style),
-            Paragraph("Membresía institucional anual financiada por las cámaras para beneficio de agremiados.", body_style),
+            Paragraph("Boletines mensuales y alertas tempranas sobre equipos vulnerables para hasta 120 agremiados.", body_style),
+            Paragraph("<b>$3,500 MXN/mes</b> (membresía institucional anual $38,000 MXN).", body_style),
         ],
         [
             Paragraph("<b>Proveedores de Internet</b><br/>(ISPs Regionales / Telcos)", body_style),
-            Paragraph("Auditoría agregada de marcas de módems residenciales operando en cuentas empresariales.", body_style),
-            Paragraph("Contratos de consultoría técnica para campañas proactivas de reemplazo y actualización.", body_style),
+            Paragraph("Auditoría agregada de marcas de módems operando en cuentas PYME y alertas de reemplazo.", body_style),
+            Paragraph("<b>$6,000 MXN/mes</b> por reporte sectorial y asesoría de actualización.", body_style),
         ],
         [
-            Paragraph("<b>Sector Asegurador</b><br/>(Compañías de Ciberseguros)", body_style),
-            Paragraph("Índices actuariales de exposición y riesgo tecnológico regional para fijar primas justas.", body_style),
-            Paragraph("Suscripción corporativa de acceso analítico a la API de Capa Oro.", body_style),
+            Paragraph("<b>Sector Asegurador</b><br/>(Ciberseguros / Corredores)", body_style),
+            Paragraph("Índices actuariales de exposición y riesgo tecnológico municipal vía API Gold/Parquet.", body_style),
+            Paragraph("<b>$8,500 MXN/mes</b> suscripción corporativa de acceso analítico.", body_style),
         ],
         [
-            Paragraph("<b>Gobierno del Estado</b><br/>(Secretaría de Desarrollo)", body_style),
-            Paragraph("Monitoreo de resiliencia digital en infraestructura crítica de la cadena alimentaria.", body_style),
-            Paragraph("Fondos públicos de ciencia aplicada y mitigación de riesgo regional.", body_style),
+            Paragraph("<b>PYMES Individuales</b><br/>(Sector Químico Colima)", body_style),
+            Paragraph("Tablero preventivo + reporte trimestral ejecutivo + lista de parcheo en 1 página.", body_style),
+            Paragraph("<b>$350 MXN/mes</b> (acceso público básico $0 MXN bajo CC-BY-4.0).", body_style),
         ],
     ]
     t_neg = Table(tabla_negocio, colWidths=[140, 200, 160])
@@ -634,9 +634,11 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
 
     story.append(Spacer(1, 10))
     story.append(Paragraph(
-        "<b>Estructura de Costos Optimizada:</b> Gracias a la arquitectura serverless en GitHub Actions y al almacenamiento columnar "
-        "en Apache Parquet, el costo marginal de operación mensual del pipeline es prácticamente cero, lo que permite ofrecer "
-        "márgenes de viabilidad económica sobresalientes.",
+        "<b>Estructura Financiera y Costo de Operación Defendible:</b> El pipeline automatizado corre en GitHub Actions "
+        "y el tablero público en Streamlit Community Cloud con <b>costo directo de infraestructura de $0 MXN/mes</b> "
+        "(o <b>$320 MXN/mes</b> en VPS dedicado para clientes privados), más <b>$1,200 MXN/mes</b> estimados de "
+        "curación y soporte quincenal (~2 horas técnicas). Con un costo operativo total de <b>$1,520 MXN/mes</b>, el "
+        "<b>punto de equilibrio se alcanza desde el primer cliente institucional ($3,500 MXN/mes)</b> o 5 PYMES directas.",
         body_style,
     ))
 

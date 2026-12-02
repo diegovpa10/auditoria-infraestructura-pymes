@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from src.publish.generar_reporte_cliente_pdf import compilar_reporte_cliente_pdf
-from tablero.data_loader import cargar_tablas_observatorio
+from tablero.data_loader import cargar_tablas_observatorio, simular_lote_en_vivo
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,15 @@ class TestTableroStreamlit(unittest.TestCase):
         self.assertEqual(len(datos["denue_mun"]), 10)
         self.assertEqual(int(datos["denue_mun"]["total_pymes"].sum()), 119)
         self.assertEqual(datos["meta_pub"]["licencia"]["identificador_spdx"], "CC-BY-4.0")
+
+    def test_simular_lote_en_vivo_puerta_pandera(self):
+        """Verifica que la demo en vivo apruebe registros válidos y envíe el corrupto a cuarentena."""
+        datos = cargar_tablas_observatorio(RAIZ)
+        actualizado, validos, cuarentena = simular_lote_en_vivo(datos["series"])
+        self.assertEqual(len(validos), 3)
+        self.assertEqual(len(cuarentena), 1)
+        self.assertIn("motivo_cuarentena", cuarentena.columns)
+        self.assertEqual(len(actualizado), len(datos["series"]) + 3)
 
     def test_sintaxis_app_streamlit(self):
         """Verifica que tablero/app.py sea válido sintácticamente y contenga la marca Sello TDL."""

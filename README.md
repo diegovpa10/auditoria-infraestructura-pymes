@@ -10,7 +10,9 @@ Monitorea no invasivamente la superficie de exposición tecnológica de las **11
 
 ---
 
-## Tablero Público en Streamlit (Despliegue Local y en la Nube)
+## Tablero Público en Streamlit (En Línea y Despliegue Local)
+
+- **URL Pública Activa (Streamlit Community Cloud):** **[https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/](https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/)**
 
 ### Ejecución local
 ```bash
@@ -48,7 +50,7 @@ streamlit run tablero/app.py
 | :--- | :--- | :--- |
 | **Optimización CPU / Disco / RAM** | Discretización Gold **3.96x** (`11.38 → 2.87 ms`), Parquet **-76.73 %** disco, RAM Gold **-41.28 %**, pico **15.67 MB** | [`data/gold/metricas_optimizacion.csv`](data/gold/metricas_optimizacion.csv) |
 | **Disponibilidad CI (IEEE 730)** | **95.04 %** real (`7` corridas GH Actions, `MTBF = 526.38 h`, `MTTR = 27.45 h`) | [`docs/calidad/plan-sqa-ieee730.md`](docs/calidad/plan-sqa-ieee730.md) |
-| **Puerta de Calidad 2 en CI** | **39** pruebas `unittest`, **76 %** cobertura (`>= 60 %`), `ruff` (`0` errores), `pip-audit`, `gitleaks` (`0` secretos) | [`.github/workflows/extraer.yml`](.github/workflows/extraer.yml) |
+| **Puerta de Calidad 2 en CI** | **40** pruebas `unittest`, **76 %** cobertura (`>= 60 %`), `ruff` (`0` errores), `pip-audit`, `gitleaks` (`0` secretos) | [`.github/workflows/extraer.yml`](.github/workflows/extraer.yml) |
 | **ISO/IEC 25010 & 25012 + PSP** | **9.63 / 10** en calidad software, **100 %** completitud Gold, **31.08 h** / **5 defectos** PSP, **0** críticos abiertos | [`docs/calidad/evaluacion-iso-25010-25012.md`](docs/calidad/evaluacion-iso-25010-25012.md), [`docs/calidad/cierre-auditoria-madurez-tdl.md`](docs/calidad/cierre-auditoria-madurez-tdl.md) |
 
 ---

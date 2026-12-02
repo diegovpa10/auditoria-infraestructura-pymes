@@ -9,9 +9,9 @@
 ### Preparación Previa (15 Minutos Antes del Pitch)
 
 1. **Despertar el Tablero Público en Streamlit Community Cloud:**
-   - Abre la URL pública de tu app en **Chrome o Edge** `10–15` minutos antes de exponer para sacarla del estado de suspensión (*sleep*).
+   - Abre **[https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/](https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/)** en **Chrome o Edge** `10–15` minutos antes de exponer para sacarla del estado de suspensión (*sleep*).
    - Deja abiertas en el navegador estas 4 pestañas listas:
-     1. **Tablero Público en Streamlit** (`https://<tu-app>.streamlit.app` o respaldo local `http://localhost:8501`).
+     1. **Tablero Público en Streamlit** (`https://auditoria-infraestructura-pymes-l9vgcq82bfcylu7bhxl6sc.streamlit.app/` o respaldo local `http://localhost:8501`).
      2. **Diapositivas de Apoyo:** `docs/E4/diapositivas.html`.
      3. **Reporte Cliente (2 páginas):** `docs/reporte-inteligencia-cliente.pdf`.
      4. **Repositorio y GitHub Actions:** `https://github.com/diegovpa10/auditoria-infraestructura-pymes/actions`.
@@ -29,9 +29,10 @@
 
 ### Secuencia en Vivo Frente al Jurado
 
-#### 1. Pestaña 1: Resumen Ejecutivo & Sello TDL (`30 seg`)
-- En la barra lateral muestra los filtros por familia tecnológica y las **3 Puertas de Calidad Activas** (`Pandera: 0 cuarentena`, `CI: Ruff + 39 tests + Gitleaks`, `Supuestos: Ljung-Box p=0.927 / Pillai`).
-- Señala las 4 tarjetas principales (**`2,024` CVEs**, **`119` PYMES Colima**, **`95.04 %` disponibilidad CI**, **`100 %` completitud Gold** ISO 25012) y la matriz de cumplimiento **Sello TDL**.
+#### 1. Pestaña 1: Lote Entrante en Vivo → Puerta Pandera → Actualización + Sello TDL (`40 seg`)
+- Abre el panel **"Demo en Vivo E4: Simular Lote Nuevo → Puerta Pandera → Actualizar Tablero"** y haz clic en **"Ingestar lote nuevo y validar con Pandera"**.
+- Muestra al jurado cómo de `4` registros entrantes (`2026-12`), **`3` válidos aprueban el contrato `esquema_gold` y actualizan en tiempo real el KPI de CVEs y la gráfica histórica**, mientras **`1` corrupto (`total_cves = -5`, `cvss_promedio = 14.5`) es interceptado hacia cuarentena** mostrando su `motivo_cuarentena` exacto.
+- Señala las 3 **Puertas de Calidad Activas** en la barra lateral (`Pandera: 0 cuarentena`, `CI: Ruff + 40 tests + Gitleaks`, `Supuestos: Ljung-Box p=0.927 / Pillai`) y la matriz **Sello TDL**. *(Si piden corrida real de consola, ejecuta `python src/silver/limpieza.py` y `python src/gold/series.py`).*
 
 #### 2. Pestaña 2: Pronóstico de Series de Tiempo (`30 seg`)
 - Muestra el recuadro verde en lenguaje gerencial (**`Holt-Winters`**, `RMSE = 98.245`, repunte de **`283` a `427` CVEs/mes**).

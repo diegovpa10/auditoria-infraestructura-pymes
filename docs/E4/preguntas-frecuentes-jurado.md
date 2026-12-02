@@ -54,3 +54,9 @@ Este banco reúne las **12 preguntas técnicas más probables** que formularán 
 
 ### 12. ¿Cómo evidencian la disciplina PSP y madurez de proceso?
 > "En `calidad/tiempo-diego.csv` y `calidad/defectos-diego.csv` registré por fases todo el ciclo de ingeniería (**20 sesiones = 1,865 min = `31.08 h`**) y los **5 defectos reales** encontrados y corregidos (`45 min` totales de corrección, `9.0 min` promedio), cruzado con nuestra autoevaluación frente a **MoProSoft** y **CMMI**."
+
+### 13. ¿Por qué aplicaron MANOVA (`Wilks` y `Pillai`) en lugar de correr 6 ANOVAs separados por variable?
+> "Correr `6` ANOVAs individuales con $\\alpha = 0.05$ infla la probabilidad de cometer al menos un error Tipo I a $1 - (1 - 0.05)^6 = 26.49\\,\\%$ y desperdicia la matriz de covarianzas entre volumen (`total_cves`), severidad (`cvss_promedio`, `cvss_max`) y explotación activa (`conteo_kev_catalogo`). **MANOVA** prueba las 6 dimensiones juntas controlando el error global en $5\\,\\%$, y su lectura complementaria (`PC1 = 50.41 %` exposición cotidiana vs `PC2 = 24.65 %` criticidad KEV) se muestra directamente en la Pestaña 4 del tablero."
+
+### 14. ¿Qué precio cobran y cuánto les cuesta operar esto cada mes?
+> "Al operar en GitHub Actions + Streamlit Community Cloud (`CC-BY-4.0`) y Parquet columnar, el **costo de infraestructura es `$0 MXN/mes`** (`$320 MXN/mes` si se despliega en VPS dedicado privado) más **`$1,200 MXN/mes`** de curación técnica (`~2 h/mes`), totalizando **`$1,520 MXN/mes`**. Con membresías a cámaras industriales como CANACINTRA en **`$3,500 MXN/mes`**, reportes actuariales para aseguradoras en **`$8,500 MXN/mes`** o licencias PYME de **`$350 MXN/mes`**, alcanzamos **punto de equilibrio desde el primer cliente institucional**."

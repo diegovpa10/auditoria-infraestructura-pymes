@@ -5,7 +5,39 @@ import json
 from pathlib import Path
 import pandas as pd
 
+from src.silver.calidad import esquema_gold, validar_con_cuarentena
+
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
+
+
+def simular_lote_en_vivo(df_series: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Simula un lote nuevo (3 registros válidos + 1 anómalo) pasando la Puerta Pandera."""
+    grupos_validos = tuple(sorted(df_series["grupo"].unique().tolist()))
+    plantilla = df_series[df_series["periodo"] == df_series["periodo"].max()].head(4).copy().reset_index(drop=True)
+
+    # 3 registros válidos para nuevo periodo 2026-12
+    for i in range(min(3, len(plantilla))):
+        plantilla.loc[i, "periodo"] = "2026-12"
+        plantilla.loc[i, "anio"] = 2026
+        plantilla.loc[i, "mes_num"] = 12
+        plantilla.loc[i, "trimestre"] = "Q4"
+        plantilla.loc[i, "total_cves"] = int(plantilla.loc[i, "total_cves"]) + (12 if i == 0 else 4)
+        plantilla.loc[i, "id_linaje"] = f"demo-vivo-202612-{i}"
+
+    # 1 registro deliberadamente corrupto para probar rechazo hacia cuarentena
+    if len(plantilla) >= 4:
+        plantilla.loc[3, "periodo"] = "2026-99"
+        plantilla.loc[3, "total_cves"] = -5
+        plantilla.loc[3, "cvss_promedio"] = 14.5
+        plantilla.loc[3, "id_linaje"] = "demo-vivo-corrupto"
+
+    validos, cuarentena = validar_con_cuarentena(
+        plantilla,
+        esquema_gold(grupos_validos),
+        etapa="demo_vivo_tablero",
+    )
+    actualizado = pd.concat([df_series, validos], ignore_index=True)
+    return actualizado, validos, cuarentena
 
 
 def cargar_tablas_observatorio(raiz: Path | None = None) -> dict:
