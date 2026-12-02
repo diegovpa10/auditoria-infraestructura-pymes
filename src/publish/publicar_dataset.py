@@ -57,7 +57,7 @@ def publicar_datasets(
 
     # 1. Escribir archivo de Licencia Abierta
     ruta_licencia = pub_dir / "LICENSE.txt"
-    ruta_licencia.write_text(TEXTO_LICENCIA_CC_BY_4, encoding="utf-8")
+    ruta_licencia.write_text(TEXTO_LICENCIA_CC_BY_4, encoding="utf-8", newline="\n")
 
     # 2. Curación de Dataset 1: Series Temporales de Ciberseguridad PYME
     src_ciber_csv = gold_dir / "series_mensuales.csv"
@@ -66,7 +66,7 @@ def publicar_datasets(
     dst_ciber_pq = pub_dir / "observatorio_pymes_ciberseguridad_colima.parquet"
 
     df_ciber = pd.read_csv(src_ciber_csv)
-    df_ciber.to_csv(dst_ciber_csv, index=False, encoding="utf-8")
+    df_ciber.to_csv(dst_ciber_csv, index=False, encoding="utf-8", lineterminator="\n")
     if src_ciber_pq.exists():
         shutil.copy2(src_ciber_pq, dst_ciber_pq)
     else:
@@ -80,7 +80,7 @@ def publicar_datasets(
 
     df_geo = pd.read_csv(src_geo_csv)
     # Minimización estricta: asegurar cero datos personales y solo variables relevantes para análisis
-    df_geo.to_csv(dst_geo_csv, index=False, encoding="utf-8")
+    df_geo.to_csv(dst_geo_csv, index=False, encoding="utf-8", lineterminator="\n")
     if src_geo_pq.exists():
         shutil.copy2(src_geo_pq, dst_geo_pq)
     else:
@@ -93,7 +93,7 @@ def publicar_datasets(
     dst_mun_pq = pub_dir / "observatorio_pymes_municipios_riesgo.parquet"
 
     df_mun = pd.read_csv(src_mun_csv)
-    df_mun.to_csv(dst_mun_csv, index=False, encoding="utf-8")
+    df_mun.to_csv(dst_mun_csv, index=False, encoding="utf-8", lineterminator="\n")
     if src_mun_pq.exists():
         shutil.copy2(src_mun_pq, dst_mun_pq)
     else:
@@ -215,13 +215,13 @@ def publicar_datasets(
     }
 
     ruta_metadata = pub_dir / "metadata.json"
-    ruta_metadata.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+    ruta_metadata.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     print(f"Dataset publicado con éxito en {pub_dir}:")
     for a in inventario_archivos:
         print(f" - {a['archivo']} ({a['formato']}, {a['tamano_bytes']} bytes, SHA-256={a['sha256'][:12]}...)")
-    print(f" - metadata.json")
-    print(f" - LICENSE.txt (CC BY 4.0)")
+    print(" - metadata.json")
+    print(" - LICENSE.txt (CC BY 4.0)")
 
     return metadata
 

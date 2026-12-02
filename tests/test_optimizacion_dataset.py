@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,17 +14,23 @@ sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "bronze"))
 sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "silver"))
 sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "gold"))
 
-import numpy as np
 import pandas as pd
 
+from benchmark.benchmark_optimizacion import (
+    benchmark_almacenamiento_e_io,
+    benchmark_discretizacion,
+    benchmark_discretizacion_gold,
+    benchmark_memoria_dataframe,
+)
 from common import RAIZ
 from calidad import (
     esquema_silver,
     esquema_gold,
-    optimizar_tipos_silver,
     optimizar_tipos_gold,
 )
 from limpieza import discretizar_cvss, discretizar_cvss_vectorizado
+from publish.generar_reporte_pdf import compilar_reporte_pdf
+from publish.publicar_dataset import publicar_datasets
 from series import (
     _discretizar_riesgo_mensual,
     _discretizar_riesgo_mensual_vectorizado,
@@ -207,9 +214,42 @@ class TestBenchmarkYMetricas(unittest.TestCase):
         self.assertIn("dimension", df_met.columns)
         self.assertIn("mejora_pct", df_met.columns)
 
+    def test_funciones_benchmark_rapido(self):
+        """Verifica ejecución unitaria de funciones de benchmarking sobre datos reales."""
+        res_cvss = benchmark_discretizacion(n_repeticiones=2)
+        res_gold = benchmark_discretizacion_gold(n_repeticiones=2)
+        res_mem = benchmark_memoria_dataframe()
+        res_io = benchmark_almacenamiento_e_io()
+
+        self.assertTrue(res_cvss["paridad_exacta"])
+        self.assertTrue(res_gold["paridad_exacta"])
+        self.assertTrue(all(item["ahorro_memoria_pct"] > 0 for item in res_mem))
+        self.assertGreater(len(res_io), 0)
+
+    def test_publicar_datasets_temporal(self):
+        """Verifica publicación curada con hashes SHA-256 deterministas LF en carpeta temporal."""
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = publicar_datasets(carpeta_public=Path(tmp))
+            self.assertEqual(meta["licencia"]["identificador_spdx"], "CC-BY-4.0")
+            self.assertEqual(len(meta["inventario_archivos"]), 6)
+            for item in meta["inventario_archivos"]:
+                ruta = Path(tmp) / item["archivo"]
+                self.assertTrue(ruta.exists())
+                self.assertEqual(item["sha256"], hashlib.sha256(ruta.read_bytes()).hexdigest())
+
 
 class TestEntregaFinalE4(unittest.TestCase):
     """Verifica los artefactos de la Entrega Final E4 (Demo Day, Pitch y Reporte Ejecutivo)."""
+
+    def test_compilar_reporte_pdf_temporal(self):
+        """Verifica que ReportLab compile un PDF válido en ruta temporal."""
+        with tempfile.TemporaryDirectory() as tmp:
+            salida_pdf = Path(tmp) / "reporte_test.pdf"
+            res = compilar_reporte_pdf(salida_pdf)
+            self.assertTrue(res.exists())
+            self.assertGreater(res.stat().st_size, 5000)
+            with open(res, "rb") as f:
+                self.assertEqual(f.read(5), b"%PDF-")
 
     def test_entregables_e4_existen(self):
         """Verifica la existencia de todos los documentos y artefactos de E4."""

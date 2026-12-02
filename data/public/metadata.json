@@ -2,7 +2,7 @@
   "titulo": "Dataset Curado: Observatorio de Ciberseguridad e Infraestructura PYME de Colima",
   "autor": "Diego Vargas",
   "version": "1.0.0",
-  "fecha_publicacion_utc": "2026-12-02T02:52:31.170501+00:00",
+  "fecha_publicacion_utc": "2026-12-02T04:07:19.892990+00:00",
   "licencia": {
     "nombre": "Creative Commons Attribution 4.0 International",
     "identificador_spdx": "CC-BY-4.0",
@@ -55,8 +55,8 @@
     {
       "archivo": "observatorio_pymes_ciberseguridad_colima.csv",
       "formato": "CSV",
-      "tamano_bytes": 99335,
-      "sha256": "dda4e18b14ffb4ceec2d009544420d44961c791c4fe751fa0434799cfc5ddc0c",
+      "tamano_bytes": 98968,
+      "sha256": "78d3ab6bb2576e12bf11df54bc5f8783c1e3d37c4fb24f9289fd4851d71f40aa",
       "descripcion": "Series temporales mensuales de vulnerabilidades agregadas por grupo tecnológico (2021-2026).",
       "filas": 366,
       "columnas": 28
@@ -73,8 +73,8 @@
     {
       "archivo": "observatorio_pymes_geoespacial_colima.csv",
       "formato": "CSV",
-      "tamano_bytes": 40617,
-      "sha256": "5db34eab163016c7bf0d0904cad20de492e3979d25f157590be47bf2e122a5d8",
+      "tamano_bytes": 40497,
+      "sha256": "49bd8a231850d93b95c8f409a93324fbcddac0ca2005dc6b281bcce90dba4824",
       "descripcion": "Directorio geoespacial anonimizado de 119 PYMES del sector químico en los 10 municipios de Colima.",
       "filas": 119,
       "columnas": 14
@@ -91,8 +91,8 @@
     {
       "archivo": "observatorio_pymes_municipios_riesgo.csv",
       "formato": "CSV",
-      "tamano_bytes": 2168,
-      "sha256": "8807a8d77f2999c06deb922785b1886ddc334bab02087531cf77d21edf3d2194",
+      "tamano_bytes": 2157,
+      "sha256": "106247cee857d7a0049dd54ad48b943b239959e0dde4a9ecc6a8c404fdf3e7cc",
       "descripcion": "Resumen agregado a nivel municipal con conteos de unidades económicas y porcentajes estatales.",
       "filas": 10,
       "columnas": 13

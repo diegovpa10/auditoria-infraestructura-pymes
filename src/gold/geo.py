@@ -11,9 +11,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
-from shapely.geometry import Point
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "bronze"))
@@ -163,11 +161,6 @@ def generar_visualizacion_cartografica(
     gdf_puntos = gpd.GeoDataFrame(
         df_silver_geo,
         geometry=gpd.points_from_xy(df_silver_geo["longitud"], df_silver_geo["latitud"]),
-        crs="EPSG:4326",
-    )
-    gdf_mun = gpd.GeoDataFrame(
-        df_mun_gold,
-        geometry=gpd.points_from_xy(df_mun_gold["longitud_centroide"], df_mun_gold["latitud_centroide"]),
         crs="EPSG:4326",
     )
 
@@ -492,7 +485,7 @@ def ejecutar_pipeline_geo_gold(
     generar_visualizacion_cartografica(df_silver_geo, df_mun_gold, ruta_png, ruta_html)
 
     # 4. Matriz maestra de linaje
-    df_linaje = construir_linaje_maestro_gold(
+    construir_linaje_maestro_gold(
         gold,
         df_series_gold,
         df_modelo_gold,

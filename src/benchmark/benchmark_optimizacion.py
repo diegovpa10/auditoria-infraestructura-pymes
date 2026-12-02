@@ -7,15 +7,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 import tracemalloc
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
-import pandera.pandas as pa
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ_PROYECTO / "src"))
@@ -23,11 +20,8 @@ sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "bronze"))
 sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "silver"))
 sys.path.insert(0, str(RAIZ_PROYECTO / "src" / "gold"))
 
-from common import RAIZ, cargar_grupos, utcnow  # noqa: E402
+from common import RAIZ, utcnow  # noqa: E402
 from calidad import (  # noqa: E402
-    MACRO_CATEGORIA_POR_GRUPO,
-    esquema_silver,
-    esquema_gold,
     optimizar_tipos_silver,
     optimizar_tipos_gold,
 )
@@ -170,13 +164,13 @@ def benchmark_almacenamiento_e_io() -> list[dict]:
         # Medir tiempo de lectura CSV
         t0 = time.perf_counter()
         for _ in range(10):
-            df_csv = pd.read_csv(ruta_csv)
+            pd.read_csv(ruta_csv)
         t_read_csv = (time.perf_counter() - t0) / 10
 
         # Medir tiempo de lectura Parquet
         t0 = time.perf_counter()
         for _ in range(10):
-            df_parquet = pd.read_parquet(ruta_parquet)
+            pd.read_parquet(ruta_parquet)
         t_read_parquet = (time.perf_counter() - t0) / 10
 
         speedup_io = round(t_read_csv / t_read_parquet, 2) if t_read_parquet > 0 else 0.0
@@ -206,7 +200,7 @@ def benchmark_pipeline_completo() -> dict:
     res_silver = ejecutar_pipeline_silver()
     res_geo_silver = ejecutar_pipeline_geo_silver()
     res_gold = ejecutar_pipeline_gold()
-    res_geo_gold = ejecutar_pipeline_geo_gold()
+    ejecutar_pipeline_geo_gold()
 
     tiempo_total = time.perf_counter() - t0
     current_ram, peak_ram = tracemalloc.get_traced_memory()

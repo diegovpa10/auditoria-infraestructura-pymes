@@ -14,7 +14,7 @@ from pathlib import Path
 
 import requests
 
-from common import RAIZ, guardar_raw, utcnow
+from common import RAIZ, guardar_raw
 
 URL_DENUE_MASIVO_COLIMA = "https://www.inegi.org.mx/contenidos/masiva/denue/denue_06_csv.zip"
 URL_DENUE_API = "https://www.inegi.org.mx/app/api/denue/v1/consulta/BuscarEntidad/{condicion}/06/1/1000/{token}"

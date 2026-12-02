@@ -11,11 +11,9 @@ from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
     HRFlowable,
-    KeepTogether,
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -95,14 +93,12 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
     # Estilos tipográficos
     styles = getSampleStyleSheet()
 
-    c_primary = colors.HexColor("#0F172A")    # Slate 900
     c_navy = colors.HexColor("#0A2540")       # Navy ejecutiva
     c_accent = colors.HexColor("#0284C7")     # Sky Blue
     c_text = colors.HexColor("#334155")       # Slate 700
     c_muted = colors.HexColor("#64748B")      # Slate 500
     c_card_bg = colors.HexColor("#F8FAFC")    # Slate 50
     c_border = colors.HexColor("#CBD5E1")     # Slate 300
-    c_green = colors.HexColor("#16A34A")
 
     title_cover = ParagraphStyle(
         "CoverTitle",
