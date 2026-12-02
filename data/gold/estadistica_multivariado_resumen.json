@@ -1,0 +1,33 @@
+{
+  "variables": [
+    "total_cves",
+    "cves_criticos",
+    "cves_altos",
+    "cvss_promedio",
+    "cvss_max",
+    "conteo_kev_catalogo"
+  ],
+  "n_observaciones": 366,
+  "normalidad_multivariada": {
+    "mardia_asimetria_b1p": 272.4657,
+    "mardia_asimetria_p": 0.0,
+    "mardia_curtosis_b2p": 374.8279,
+    "mardia_curtosis_p": 0.0,
+    "henze_zirkler_hz": 78.2674,
+    "henze_zirkler_p": 0.0
+  },
+  "puerta3_normalidad_cumplida": false,
+  "metodo_robusto_aplicado": "Traza de Pillai (robusta ante no normalidad multivariada en diseño balanceado)",
+  "pca_varianza_explicada_pct": [
+    50.41,
+    24.65,
+    16.17,
+    8.34,
+    0.31,
+    0.12
+  ],
+  "pca_varianza_acumulada_pc1_pc2_pct": 75.06,
+  "manova_pillai_macro_p": 5.857324079656192e-19,
+  "manova_wilks_macro_p": 1.9222129838261166e-19,
+  "manova_pillai_grupo_p": 4.076900935335557e-49
+}

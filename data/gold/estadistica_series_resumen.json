@@ -1,0 +1,49 @@
+{
+  "n_meses": 61,
+  "periodo_inicio": "2021-11",
+  "periodo_fin": "2026-11",
+  "descomposicion_elegida": "aditivo",
+  "err_resid_aditivo": 11.557,
+  "err_resid_multiplicativo": 11.761,
+  "adf_original_stat": 2.9494,
+  "adf_original_pvalue": 1.0,
+  "adf_diff1_stat": -1.7522,
+  "adf_diff1_pvalue": 0.4045,
+  "d_recomendado": 1,
+  "ccf_lag0": 0.6649,
+  "modelo_ganador": "Holt_Winters",
+  "ljung_box_p_lag6": 0.9505,
+  "ljung_box_p_lag12": 0.9274,
+  "varianza_levene_p": 0.0293,
+  "puerta3_ruido_blanco": true,
+  "tabla_modelos": [
+    {
+      "modelo": "SES",
+      "aic": 201.84,
+      "MAE": 70.982,
+      "RMSE": 101.464,
+      "MAPE_pct": 61.23
+    },
+    {
+      "modelo": "Holt",
+      "aic": 204.61,
+      "MAE": 68.925,
+      "RMSE": 98.539,
+      "MAPE_pct": 61.23
+    },
+    {
+      "modelo": "Holt_Winters",
+      "aic": 219.8,
+      "MAE": 68.478,
+      "RMSE": 98.245,
+      "MAPE_pct": 63.18
+    },
+    {
+      "modelo": "ARIMA(0, 1, 2)",
+      "aic": 311.04,
+      "MAE": 70.637,
+      "RMSE": 101.056,
+      "MAPE_pct": 61.38
+    }
+  ]
+}

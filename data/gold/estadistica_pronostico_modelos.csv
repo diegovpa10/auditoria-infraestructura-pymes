@@ -1,0 +1,5 @@
+modelo,aic,MAE,RMSE,MAPE_pct,es_ganador
+Holt_Winters,219.8,68.478,98.245,63.18,True
+Holt,204.61,68.925,98.539,61.23,False
+"ARIMA(0, 1, 2)",311.04,70.637,101.056,61.38,False
+SES,201.84,70.982,101.464,61.23,False

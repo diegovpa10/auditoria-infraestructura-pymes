@@ -1,0 +1,17 @@
+corrida,A_Vectorizacion,B_Cache_LRU,C_Parquet,D_Snappy,en_fraccionado_2_4_menos_1
+1,-1,-1,-1,-1,True
+2,-1,-1,-1,1,False
+3,-1,-1,1,-1,False
+4,-1,-1,1,1,True
+5,-1,1,-1,-1,False
+6,-1,1,-1,1,True
+7,-1,1,1,-1,True
+8,-1,1,1,1,False
+9,1,-1,-1,-1,False
+10,1,-1,-1,1,True
+11,1,-1,1,-1,True
+12,1,-1,1,1,False
+13,1,1,-1,-1,True
+14,1,1,-1,1,False
+15,1,1,1,-1,False
+16,1,1,1,1,True

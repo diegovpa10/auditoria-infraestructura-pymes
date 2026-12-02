@@ -1,0 +1,113 @@
+{
+  "n_corridas_2k": 24,
+  "n_corridas_3x3": 18,
+  "ahorro_fraccionado_pct": 50.0,
+  "combinacion_optima": {
+    "vectorizacion": "NumPy_Select",
+    "cache": "Sin_Cache",
+    "formato": "Parquet_Snappy"
+  },
+  "media_predicha_optima_ms": 223.28,
+  "confirmacion_media_ms": 228.1,
+  "confirmacion_de_ms": 4.99,
+  "shapiro_resid_p": 0.0009,
+  "levene_resid_p": 0.578,
+  "shapiro_log_p": 0.0003,
+  "levene_log_p": 0.5556,
+  "durbin_watson": 1.6047,
+  "anova_2k": [
+    {
+      "termino": "C(bloque_replica)",
+      "sum_sq": 18535.2037277501,
+      "df": 2.0,
+      "F": 0.6531392374,
+      "PR(>F)": 0.5355610409
+    },
+    {
+      "termino": "C(vectorizacion)",
+      "sum_sq": 26878.8872220418,
+      "df": 1.0,
+      "F": 1.8943040669,
+      "PR(>F)": 0.1903330939
+    },
+    {
+      "termino": "C(cache_esquemas)",
+      "sum_sq": 8521.4452620418,
+      "df": 1.0,
+      "F": 0.6005534486,
+      "PR(>F)": 0.4512582626
+    },
+    {
+      "termino": "C(formato_io)",
+      "sum_sq": 1636420.7616260406,
+      "df": 1.0,
+      "F": 115.3276353415,
+      "PR(>F)": 3.84e-08
+    },
+    {
+      "termino": "C(vectorizacion):C(cache_esquemas)",
+      "sum_sq": 4786.0870233751,
+      "df": 1.0,
+      "F": 0.3373020631,
+      "PR(>F)": 0.5706222241
+    },
+    {
+      "termino": "C(vectorizacion):C(formato_io)",
+      "sum_sq": 8327.796426042,
+      "df": 1.0,
+      "F": 0.5869059425,
+      "PR(>F)": 0.4563415469
+    },
+    {
+      "termino": "C(cache_esquemas):C(formato_io)",
+      "sum_sq": 19699.1097050417,
+      "df": 1.0,
+      "F": 1.3883053759,
+      "PR(>F)": 0.2583315951
+    },
+    {
+      "termino": "C(vectorizacion):C(cache_esquemas):C(formato_io)",
+      "sum_sq": 20962.0020153751,
+      "df": 1.0,
+      "F": 1.4773083923,
+      "PR(>F)": 0.2442958653
+    },
+    {
+      "termino": "Residual",
+      "sum_sq": 198650.4847249166,
+      "df": 14.0,
+      "F": null,
+      "PR(>F)": null
+    }
+  ],
+  "anova_3x3": [
+    {
+      "termino": "C(formato_io)",
+      "sum_sq": 2311782.705815113,
+      "df": 2.0,
+      "F": 522.9891717059,
+      "PR(>F)": 5e-10
+    },
+    {
+      "termino": "C(escala_datos)",
+      "sum_sq": 2502198.611663447,
+      "df": 2.0,
+      "F": 566.0665148441,
+      "PR(>F)": 3e-10
+    },
+    {
+      "termino": "C(formato_io):C(escala_datos)",
+      "sum_sq": 1126491.3863295554,
+      "df": 4.0,
+      "F": 127.4217502338,
+      "PR(>F)": 6.47e-08
+    },
+    {
+      "termino": "Residual",
+      "sum_sq": 19891.467623,
+      "df": 9.0,
+      "F": null,
+      "PR(>F)": null
+    }
+  ]
+}

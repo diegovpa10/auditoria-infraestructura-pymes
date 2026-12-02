@@ -1,0 +1,7 @@
+periodo,modelo_ganador,pronostico_cves,ic95_inferior,ic95_superior
+2026-12,Holt_Winters,283.38,251.74,315.03
+2027-01,Holt_Winters,308.71,263.96,353.46
+2027-02,Holt_Winters,336.73,281.93,391.54
+2027-03,Holt_Winters,362.27,298.99,425.56
+2027-04,Holt_Winters,393.71,322.95,464.47
+2027-05,Holt_Winters,427.26,349.75,504.77

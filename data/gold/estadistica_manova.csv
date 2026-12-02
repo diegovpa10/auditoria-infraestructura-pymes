@@ -1,0 +1,9 @@
+factor_agrupacion,estadistico,valor,F_valor,num_df,den_df,p_valor
+macro_categoria (3 grupos),Wilks' lambda,0.72177,10.5647,12.0,716.0,1.9222129838261166e-19
+macro_categoria (3 grupos),Pillai's trace,0.29435,10.3258,12.0,718.0,5.857324079656192e-19
+macro_categoria (3 grupos),Hotelling-Lawley trace,0.36313,10.8119,12.0,553.8110627719057,1.8592113227038357e-19
+macro_categoria (3 grupos),Roy's greatest root,0.28462,17.0297,6.0,359.0,2.4956362441252494e-17
+grupo (6 familias),Wilks' lambda,0.34289,14.5428,30.0,1422.0,4.366923217622199e-63
+grupo (6 familias),Pillai's trace,0.79739,11.3526,30.0,1795.0,4.076900935335557e-49
+grupo (6 familias),Hotelling-Lawley trace,1.52764,18.0137,30.0,935.6138706654141,6.704797524829461e-73
+grupo (6 familias),Roy's greatest root,1.24422,74.4457,6.0,359.0,4.894337015673491e-60
