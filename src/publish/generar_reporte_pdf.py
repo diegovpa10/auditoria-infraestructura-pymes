@@ -198,11 +198,11 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
 
     # Tarjeta de Datos de Identificación en Portada
     datos_portada = [
-        [Paragraph("<b>Autor:</b>", body_style), Paragraph("Diego Vargas", body_style)],
-        [Paragraph("<b>Programa:</b>", body_style), Paragraph("Ingeniería en Sistemas Computacionales / Informática", body_style)],
-        [Paragraph("<b>Etiqueta Oficial:</b>", body_style), Paragraph("<b>Tag 'e4' (Demo Day y Cierre)</b>", body_style)],
-        [Paragraph("<b>Ponderación:</b>", body_style), Paragraph("15 % de la Unidad 4 · Evaluación Final", body_style)],
-        [Paragraph("<b>Fecha de Entrega:</b>", body_style), Paragraph("Noviembre 2026", body_style)],
+        [Paragraph("<b>Autor:</b>", body_style), Paragraph("Diego Vargas Pérez Arce (Trabajo Individual)", body_style)],
+        [Paragraph("<b>Programa:</b>", body_style), Paragraph("Ingeniería en Sistemas Computacionales · TecNM Colima", body_style)],
+        [Paragraph("<b>Etiqueta Oficial:</b>", body_style), Paragraph("<b>Tag 'e4' (Demo Day, Sello TDL y Cierre)</b>", body_style)],
+        [Paragraph("<b>Materias Integradas:</b>", body_style), Paragraph("Ingeniería de Datos · Análisis Estadístico · Calidad en los SI", body_style)],
+        [Paragraph("<b>Fecha de Entrega:</b>", body_style), Paragraph("Diciembre 2026", body_style)],
         [Paragraph("<b>Repositorio:</b>", body_style), Paragraph("https://github.com/diegovpa10/auditoria-infraestructura-pymes", body_style)],
         [Paragraph("<b>Licencia:</b>", body_style), Paragraph("Creative Commons Attribution 4.0 International (CC BY 4.0)", body_style)],
     ]
@@ -218,9 +218,9 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
 
     story.append(Spacer(1, 30))
     story.append(Paragraph(
-        "<b>Síntesis de Impacto:</b> Integración formal de NIST NVD, CISA KEV e INEGI DENUE con calidad automática Pandera, "
-        "100 % de linaje criptográfico trazable, aceleración computacional de 3.54x, ahorro de almacenamiento de 76.8 % "
-        "en Apache Parquet y dataset publicado para terceros.",
+        "<b>Síntesis de Impacto:</b> Integración de 2,024 CVEs (NIST NVD / CISA KEV) y 119 PYMES químicas (INEGI DENUE) "
+        "con calidad automática Pandera, 100 % de linaje trazable, aceleración de 3.96x, ahorro de 76.7 % en Apache Parquet, "
+        "pronóstico Holt-Winters validado (Ljung-Box p=0.927), ANOVA factorial, PCA/MANOVA y Sello TDL (95.04 % disponibilidad CI).",
         ParagraphStyle("CoverSummary", parent=body_style, fontName="Helvetica-Oblique", textColor=c_muted, spaceAfter=0)
     ))
 
@@ -250,11 +250,11 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
     # Cuadro de Métricas Clave
     metricas_cards = [
         [
-            Paragraph("<b>2,019</b><br/><font size=7 color='#64748B'>VULNERABILIDADES ÚNICAS</font>", ParagraphStyle("M1", parent=body_style, alignment=1)),
+            Paragraph("<b>2,024</b><br/><font size=7 color='#64748B'>VULNERABILIDADES ÚNICAS</font>", ParagraphStyle("M1", parent=body_style, alignment=1)),
             Paragraph("<b>119</b><br/><font size=7 color='#64748B'>PYMES GEOESPACIALES</font>", ParagraphStyle("M2", parent=body_style, alignment=1)),
-            Paragraph("<b>10 / 10</b><br/><font size=7 color='#64748B'>MUNICIPIOS CUBIERTOS</font>", ParagraphStyle("M3", parent=body_style, alignment=1)),
-            Paragraph("<b>100 %</b><br/><font size=7 color='#64748B'>LINAJE CRIPTOGRÁFICO</font>", ParagraphStyle("M4", parent=body_style, alignment=1)),
-            Paragraph("<b>-76.8 %</b><br/><font size=7 color='#64748B'>AHORRO EN DISCO (PARQUET)</font>", ParagraphStyle("M5", parent=body_style, alignment=1)),
+            Paragraph("<b>95.04 %</b><br/><font size=7 color='#64748B'>DISPONIBILIDAD CI (TDL)</font>", ParagraphStyle("M3", parent=body_style, alignment=1)),
+            Paragraph("<b>100 %</b><br/><font size=7 color='#64748B'>COMPLETITUD ISO 25012</font>", ParagraphStyle("M4", parent=body_style, alignment=1)),
+            Paragraph("<b>-76.7 %</b><br/><font size=7 color='#64748B'>AHORRO EN DISCO (PARQUET)</font>", ParagraphStyle("M5", parent=body_style, alignment=1)),
         ]
     ]
     t_cards = Table(metricas_cards, colWidths=[100, 100, 100, 100, 100])
@@ -331,39 +331,32 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
 
     story.append(Paragraph("<b>Paso 1: Instalación y Verificación de Suite de Pruebas Unitarias</b>", h2_style))
     story.append(Paragraph(
-        "Clonar el repositorio, instalar dependencias y ejecutar las 26 pruebas unitarias integradas:",
+        "Clonar el repositorio, instalar dependencias y ejecutar las 39 pruebas unitarias, linter Ruff y cobertura (&ge; 60 %):",
         body_style,
     ))
     story.append(Paragraph(
         "git clone https://github.com/diegovpa10/auditoria-infraestructura-pymes.git<br/>"
         "cd auditoria-infraestructura-pymes<br/>"
         "pip install -r requirements.txt<br/>"
-        "python -m unittest discover -s tests",
+        "python -m ruff check src tests laboratorio tablero<br/>"
+        "python -m coverage run -m unittest discover -s tests &amp;&amp; python -m coverage report --fail-under=60",
         code_style,
     ))
 
-    story.append(Paragraph("<b>Paso 2: Ejecución del Pipeline Completo de Datos</b>", h2_style))
+    story.append(Paragraph("<b>Paso 2: Ejecución del Pipeline Completo, Laboratorio Estadístico y Tablero</b>", h2_style))
     story.append(Paragraph(
-        "Ejecutar secuencialmente los módulos de ingesta, refinamiento, análisis y optimización:",
+        "Ejecutar los módulos de ingesta, refinamiento, laboratorio estadístico y tablero público en Streamlit:",
         body_style,
     ))
     story.append(Paragraph(
-        "# Capa Bronze: Extracción cruda con firmas SHA-256<br/>"
-        "python src/bronze/kev.py<br/>"
-        "python src/bronze/nvd.py<br/>"
-        "python src/bronze/denue.py<br/>"
-        "<br/>"
-        "# Capa Silver: Limpieza, Pandera, GeoPandas y Anonimización<br/>"
-        "python src/silver/limpieza.py<br/>"
-        "python src/silver/geo.py<br/>"
-        "<br/>"
-        "# Capa Gold: Series mensuales, resumen municipal y linaje criptográfico<br/>"
-        "python src/gold/series.py<br/>"
-        "python src/gold/geo.py<br/>"
-        "<br/>"
-        "# Benchmark de Optimización y Publicación Abierta E3<br/>"
-        "python src/benchmark/benchmark_optimizacion.py<br/>"
-        "python src/publish/publicar_dataset.py",
+        "# Capa Bronze -&gt; Silver -&gt; Gold -&gt; Optimización y Publicación CC-BY-4.0<br/>"
+        "python src/bronze/kev.py &amp;&amp; python src/bronze/nvd.py &amp;&amp; python src/bronze/denue.py<br/>"
+        "python src/silver/limpieza.py &amp;&amp; python src/silver/geo.py<br/>"
+        "python src/gold/series.py &amp;&amp; python src/gold/geo.py<br/>"
+        "python src/benchmark/benchmark_optimizacion.py &amp;&amp; python src/publish/publicar_dataset.py<br/><br/>"
+        "# Laboratorio Estadístico (Series, ANOVA 2^3 / 3x3, PCA/MANOVA) y Tablero Público<br/>"
+        "python -m laboratorio.mod_01_series_tiempo &amp;&amp; python -m laboratorio.mod_02_experimento_factorial &amp;&amp; python -m laboratorio.mod_03_multivariado<br/>"
+        "streamlit run tablero/app.py",
         code_style,
     ))
 
@@ -419,51 +412,51 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
         [
             Paragraph("Tiempo CPU", body_style),
             Paragraph("Discretización Riesgo Gold", body_style),
-            Paragraph("13.12 ms", body_style),
-            Paragraph("3.71 ms", body_style),
-            Paragraph("<b>+65.59 % veloz (3.54x)</b>", body_style),
+            Paragraph("11.38 ms", body_style),
+            Paragraph("2.87 ms", body_style),
+            Paragraph("<b>-74.77 % tiempo (3.96x)</b>", body_style),
         ],
         [
             Paragraph("Memoria RAM", body_style),
             Paragraph("Huella Capa Oro (Series)", body_style),
-            Paragraph("139.43 KB", body_style),
-            Paragraph("81.68 KB", body_style),
-            Paragraph("<b>-41.42 % memoria</b>", body_style),
+            Paragraph("139.89 KB", body_style),
+            Paragraph("82.14 KB", body_style),
+            Paragraph("<b>-41.28 % memoria (1.7x)</b>", body_style),
         ],
         [
             Paragraph("Memoria RAM", body_style),
             Paragraph("Huella Capa Silver", body_style),
-            Paragraph("1,477.85 KB", body_style),
-            Paragraph("1,230.83 KB", body_style),
-            Paragraph("<b>-16.71 % memoria</b>", body_style),
+            Paragraph("1,480.62 KB", body_style),
+            Paragraph("1,233.74 KB", body_style),
+            Paragraph("<b>-16.67 % memoria (1.2x)</b>", body_style),
         ],
         [
             Paragraph("Memoria RAM", body_style),
             Paragraph("Pico Total del Pipeline", body_style),
             Paragraph("Sin control", body_style),
-            Paragraph("12.47 MB", body_style),
+            Paragraph("15.67 MB", body_style),
             Paragraph("<b>Control con tracemalloc</b>", body_style),
         ],
         [
             Paragraph("Almacenamiento", body_style),
             Paragraph("Silver Vulnerabilidades", body_style),
-            Paragraph("1,206.7 KB (CSV)", body_style),
-            Paragraph("279.5 KB (Parquet)", body_style),
-            Paragraph("<b>-76.84 % disco (4.32x)</b>", body_style),
+            Paragraph("1,208.8 KB (CSV)", body_style),
+            Paragraph("281.3 KB (Parquet)", body_style),
+            Paragraph("<b>-76.73 % disco (4.3x)</b>", body_style),
         ],
         [
             Paragraph("Almacenamiento", body_style),
             Paragraph("Gold Series Mensuales", body_style),
-            Paragraph("98.9 KB (CSV)", body_style),
-            Paragraph("39.9 KB (Parquet)", body_style),
-            Paragraph("<b>-59.61 % disco (2.48x)</b>", body_style),
+            Paragraph("99.3 KB (CSV)", body_style),
+            Paragraph("40.0 KB (Parquet)", body_style),
+            Paragraph("<b>-59.74 % disco (2.48x)</b>", body_style),
         ],
         [
             Paragraph("Rendimiento I/O", body_style),
-            Paragraph("Velocidad de Lectura Silver", body_style),
-            Paragraph("69.68 ms", body_style),
-            Paragraph("27.17 ms", body_style),
-            Paragraph("<b>2.56x lectura más rápida</b>", body_style),
+            Paragraph("Lectura Silver Parquet vs CSV", body_style),
+            Paragraph("64.16 ms", body_style),
+            Paragraph("16.99 ms", body_style),
+            Paragraph("<b>3.78x lectura más rápida</b>", body_style),
         ],
         [
             Paragraph("Calidad / Errores", body_style),
@@ -496,7 +489,7 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
         body_style,
     ))
     story.append(Paragraph(
-        "1. <code>observatorio_pymes_ciberseguridad_colima</code> (CSV y Parquet): 366 filas $\times$ 28 columnas con series temporales mensuales (2021-2026).<br/>"
+        "1. <code>observatorio_pymes_ciberseguridad_colima</code> (CSV y Parquet): 366 filas &times; 28 columnas con series temporales mensuales (2021-2026).<br/>"
         "2. <code>observatorio_pymes_geoespacial_colima</code> (CSV y Parquet): 119 unidades agroquímicas con coordenadas y distancias métricas.<br/>"
         "3. <code>observatorio_pymes_municipios_riesgo</code> (CSV y Parquet): 10 filas agregadas a nivel municipal.<br/>"
         "4. <code>metadata.json</code>: Catálogo estructurado legible por máquina con hashes SHA-256 para verificación de integridad.",
@@ -513,14 +506,96 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
     story.append(PageBreak())
 
     # ==========================================
-    # SECCIÓN 7: MODELO DE NEGOCIO Y SOSTENIBILIDAD
+    # SECCIÓN 7: LABORATORIO ESTADÍSTICO (ANÁLISIS ESTADÍSTICO)
     # ==========================================
-    story.append(Paragraph("7. Modelo de Negocio y Sostenibilidad Financiera", h1_style))
+    story.append(Paragraph("7. Laboratorio Estadístico: Series, Experimentos y Multivariado", h1_style))
     story.append(HRFlowable(width="100%", thickness=1, color=c_border, spaceBefore=0, spaceAfter=10))
 
     story.append(Paragraph(
-        "Para garantizar que el observatorio transcienda el ámbito académico y se consolide como un activo tecnológico autosostenible, "
-        "se diseñó un modelo de negocio multifacético de triple impacto:",
+        "Las evidencias cuantitativas de <code>laboratorio/</code> (3 notebooks ejecutables reproducibles y "
+        "9 gráficas a 300 DPI en <code>docs/figuras/</code>) superan la Puerta de Calidad 3 de supuestos:",
+        body_style,
+    ))
+    tabla_lab = [
+        [Paragraph("<b>Módulo</b>", body_style), Paragraph("<b>Metodología y Supuestos (Puerta 3)</b>", body_style), Paragraph("<b>Hallazgo Principal Verificado</b>", body_style)],
+        [
+            Paragraph("<b>1. Series de Tiempo</b><br/>(61 meses 2021–2026)", body_style),
+            Paragraph("Descomposición aditiva vs multiplicativa, ADF, ACF/PACF, CCF y Ljung-Box en residuos.", body_style),
+            Paragraph("Ganador: <b>Holt-Winters</b> (RMSE=98.245, MAE=68.478) vs Holt, ARIMA(0,1,2) y SES; Ljung-Box p(12)=0.9274 (ruido blanco); pronóstico 283 a 427 CVEs/mes.", body_style),
+        ],
+        [
+            Paragraph("<b>2. Diseño Experimental</b><br/>(24 corridas 2<sup>3</sup> + 18 en 3&times;3)", body_style),
+            Paragraph("Factorial 2<sup>3</sup> aleatorizado (3 bloques), ANOVA 3&times;3 con interacción, fraccionado 2<sup>4-1</sup>, Levene p=0.578, DW=1.605.", body_style),
+            Paragraph("<b>Parquet Snappy</b> es el factor dominante (F=115.33, p=3.84e-8 en 2<sup>3</sup>; interacción F=127.42 en 3&times;3). Confirmación óptima: 228.1 &plusmn; 4.99 ms.", body_style),
+        ],
+        [
+            Paragraph("<b>3. Multivariado</b><br/>(N=366, 6 variables)", body_style),
+            Paragraph("Normalidad multivariada Mardia/Henze-Zirkler rechazada (p=0) &rarr; Puerta 3 activa <b>Traza de Pillai</b> robusta.", body_style),
+            Paragraph("<b>PCA:</b> PC1 (50.41 %) + PC2 (24.65 %) = <b>75.06 %</b> varianza explicada. <b>MANOVA Pillai:</b> p=5.86e-19 (macro-categorías) y p=4.08e-49 (grupos).", body_style),
+        ],
+    ]
+    t_lab = Table(tabla_lab, colWidths=[115, 185, 200])
+    t_lab.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+        ("BOX", (0, 0), (-1, -1), 1, c_border),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, c_border),
+        ("PADDING", (0, 0), (-1, -1), 5),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
+    story.append(t_lab)
+    story.append(Spacer(1, 10))
+
+    # ==========================================
+    # SECCIÓN 8: CALIDAD, ISO 25010/25012, PSP Y SELLO TDL
+    # ==========================================
+    story.append(Paragraph("8. Aseguramiento de Calidad (IEEE 730, ISO/IEC 25010/25012, PSP y Sello TDL)", h1_style))
+    story.append(HRFlowable(width="100%", thickness=1, color=c_border, spaceBefore=0, spaceAfter=10))
+
+    tabla_calidad = [
+        [Paragraph("<b>Norma / Artefacto</b>", body_style), Paragraph("<b>Métrica Medida Real</b>", body_style), Paragraph("<b>Criterio / Estado Sello TDL</b>", body_style)],
+        [
+            Paragraph("Plan SQA IEEE 730 &amp; CI/CD", body_style),
+            Paragraph("7 corridas GH Actions (6 OK, 1 fallo reparado CRLF); <b>MTBF=526.38 h, MTTR=27.45 h</b>.", body_style),
+            Paragraph("Disponibilidad real <b>95.04 %</b> (&ge; 95 %) · Cumple.", body_style),
+        ],
+        [
+            Paragraph("ISO/IEC 25010 &amp; 25012", body_style),
+            Paragraph("Calidad software promedio <b>9.63/10</b>; completitud analítica Gold <b>100.0 %</b> (0 nulos críticos).", body_style),
+            Paragraph("Completitud Oro <b>100 %</b> (&ge; 95 %) · Cumple.", body_style),
+        ],
+        [
+            Paragraph("Puerta 2 · Pruebas y Seguridad", body_style),
+            Paragraph("<b>39 pruebas unitarias</b> (unittest), cobertura <b>76 %</b>, Ruff 0 errores, pip-audit y Gitleaks 0 secretos.", body_style),
+            Paragraph("Cobertura <b>76 %</b> (&ge; 60 %) y <b>0 secretos</b> · Cumple.", body_style),
+        ],
+        [
+            Paragraph("PSP, MoProSoft, CMMI &amp; Auditoría", body_style),
+            Paragraph("<b>31.08 h</b> (1,865 min) registradas, <b>5 defectos</b> resueltos (45 min, 9 min prom.), auditoría interna AUD-01..05.", body_style),
+            Paragraph("<b>0 hallazgos críticos abiertos</b> y tablero público activo.", body_style),
+        ],
+    ]
+    t_cal = Table(tabla_calidad, colWidths=[140, 215, 145])
+    t_cal.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#ECFDF5")),
+        ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#10B981")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.5, c_border),
+        ("PADDING", (0, 0), (-1, -1), 5),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    ]))
+    story.append(t_cal)
+
+    story.append(PageBreak())
+
+    # ==========================================
+    # SECCIÓN 9: MODELO DE NEGOCIO Y SOSTENIBILIDAD
+    # ==========================================
+    story.append(Paragraph("9. Modelo de Negocio, Tablero Público y Sostenibilidad", h1_style))
+    story.append(HRFlowable(width="100%", thickness=1, color=c_border, spaceBefore=0, spaceAfter=10))
+
+    story.append(Paragraph(
+        "Para garantizar que el observatorio transcienda el ámbito académico y sirva a tomadores de decisiones, "
+        "se construyó el tablero público interactivo en Streamlit (<code>tablero/app.py</code>) junto con el reporte ejecutivo para cliente "
+        "(<code>docs/reporte-inteligencia-cliente.pdf</code>, 2 páginas) y un modelo de negocio de triple impacto:",
         body_style,
     ))
 
@@ -566,9 +641,9 @@ def compilar_reporte_pdf(ruta_salida: Path | None = None) -> Path:
     ))
 
     # ==========================================
-    # SECCIÓN 8: RELATORÍA FINAL DE APRENDIZAJE
+    # SECCIÓN 10: RELATORÍA FINAL DE APRENDIZAJE
     # ==========================================
-    story.append(Paragraph("8. Relatoría Final de Aprendizaje y Conclusiones", h1_style))
+    story.append(Paragraph("10. Relatoría Final de Aprendizaje y Conclusiones", h1_style))
     story.append(HRFlowable(width="100%", thickness=1, color=c_border, spaceBefore=0, spaceAfter=10))
 
     story.append(Paragraph(

@@ -1,43 +1,45 @@
-# Ficha Técnica de Entrega E1 · Capas Plata, Oro y Puerta de Calidad
+# Entrega E1 — Datos de Confianza y Pronóstico
 
-**Proyecto:** Observatorio de exposición digital de pymes de distribución (Colima)  
-**Equipo:** Diego Vargas  
-**Fecha:** 2026-11-12  
-**Etiqueta objetivo:** `e1`
-
----
-
-## 1. Inventario de Entregables
-
-| Requisito E1 | Implementación en el repositorio | Descripción |
-|---|---|---|
-| Pipeline de limpieza y preprocesamiento | [src/silver/limpieza.py](../../src/silver/limpieza.py), [src/gold/series.py](../../src/gold/series.py) y [docs/E1/limpieza.ipynb](limpieza.ipynb) | Diagnóstico MCAR/MAR/MNAR, imputación, atípicos (IQR y MAD), normalización Min-Max/Z-Score, discretización, jerarquías conceptuales y reducción. |
-| Integración y resolución de conflictos | [src/silver/limpieza.py](../../src/silver/limpieza.py) | Fusión NVD API 2.0 + CISA KEV resolviendo nombres de columnas, formatos de fecha, CVSS multinivel (`3.1 → 3.0 → 2.0`) y duplicados por palabras clave. |
-| Puerta de Calidad Automática + Cuarentena | [src/silver/calidad.py](../../src/silver/calidad.py) | Validación estricta con **Pandera** (`lazy=True`) en tres etapas (`esquema_kev`, `esquema_pre_limpieza`, `esquema_silver`) y esquema Gold (`esquema_gold`). Envío explícito de inválidos a `data/cuarentena/cuarentena_silver.csv`. |
-| Automatización CI/CD | [.github/workflows/extraer.yml](../../.github/workflows/extraer.yml) | El workflow semanal/manual ejecuta pruebas unitarias, extracción Bronze, pipeline Silver (con puerta Pandera) y pipeline Gold, guardando salidas y metadatos en `data/`. |
-| Pruebas automatizadas | [tests/test_silver_gold.py](../../tests/test_silver_gold.py) | Verificación de deduplicación, imputación, integración KEV, detección de atípicos y envío a cuarentena de registros corruptos inyectados. |
-| Documentación de etapa | `docs/E1/ENTREGA.md` y [docs/relatoria-E1.md](../relatoria-E1.md) | Ficha técnica y relatoría de decisiones, hallazgos y lecciones aprendidas. |
+**Autor:** Diego Vargas Pérez Arce *(Trabajo individual)*
+**Etiqueta / Tag oficial:** `e1`
+**Relatoría de etapa:** [docs/relatoria-E1.md](../relatoria-E1.md)
 
 ---
 
-## 2. Métricas Reales Obtenidas en Ejecución
+## 1. Ingeniería de Datos (Capa Plata, Oro y Puerta de Calidad 1)
 
-- **NVD Bronze leído:** 1,844 registros crudos → **42 duplicados** entre palabras clave eliminados → **1,802 CVEs únicos** por `(grupo, cve_id)`.
-- **Mecanismo de faltantes (`cvss_base`):** 69 faltantes tras jerarquía v3.1→v3.0→v2.0 (3.83 %), concentrados en `Deferred` (55), `Awaiting Analysis` (13) y `Received` (1). Prueba $\chi^2 = 469.56$ ($p = 2.56 \times 10^{-100} < 0.05$) → **MAR (Missing At Random)**.
-- **Integración NVD–KEV:** 18 coincidencias directas por `cve_id` en el rango 2021-11+; 41 entradas KEV por palabras clave preservadas en `data/silver/kev_historico_catalogo.csv`.
-- **Puerta de Calidad (datos reales):** 1,802 válidos en `data/silver/vulnerabilidades.csv`, 0 inválidos en `data/cuarentena/cuarentena_silver.csv` (mecanismo de cuarentena validado con registros sintéticos inválidos en `tests/test_silver_gold.py` y `docs/E1/limpieza.ipynb`).
-- **Capa Gold (`data/gold/series_mensuales.csv`):** 366 filas (6 grupos $\times$ 61 periodos contiguos `2021-11` a `2026-11`), 24 variables completas; 22 meses atípicos detectados por IQR y 13 por Z-Score robusto (MAD).
-- **Reducción de datos (`data/gold/series_modelo.csv`):** Selección de 13 variables ortogonales para modelado predictivo en E2.
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Script de limpieza y contrato Pandera | `src/silver/limpieza.py`, `src/silver/calidad.py` | Validado (`2,024` CVEs válidos, `803` duplicados removidos) |
+| Cuarentena explícita (sin borrado silencioso) | `data/cuarentena/cuarentena_silver.csv` | `0` registros desviados en corrida real; rechazo verificado en pruebas |
+| Tabla continua Capa Oro (61 meses × 6 grupos) | `data/gold/series_mensuales.csv`, `src/gold/series.py` | `366` filas × `28` columnas (winsorización IQR/MAD, MinMax, Z-Score) |
+| Diccionario de datos Plata / Oro | `data/silver/diccionario.md`, `data/gold/diccionario.md` | Completo (tipos, rangos, reglas Pandera y escalado) |
 
 ---
 
-## 3. Lista de Cotejo Pre-Tag `e1`
+## 2. Análisis Estadístico para Ciencia de Datos (Series de Tiempo)
 
-- [x] Pipeline Silver, Puerta de Calidad Pandera y Pipeline Gold implementados y ejecutados.
-- [x] Notebook [docs/E1/limpieza.ipynb](limpieza.ipynb) ejecutado con gráficas y salidas estadísticas guardadas.
-- [x] Pruebas unitarias pasando (`python -m unittest discover -s tests`: 11/11 OK).
-- [x] Workflow `.github/workflows/extraer.yml` actualizado para automatizar Bronze → Silver → Gold.
-- [x] Documentación `docs/E1/ENTREGA.md` y `docs/relatoria-E1.md` creada.
-- [x] Actualizar registro PSP en `calidad/tiempo-diego.csv` y `calidad/defectos-diego.csv`.
-- [x] Verificar en GitHub Actions que el workflow actualizado corre en verde.
-- [x] Crear etiqueta `git tag e1 && git push origin e1` y registrar enlace en el formulario oficial.
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Notebook y módulo de series de tiempo | `laboratorio/01_series_tiempo.ipynb`, `laboratorio/mod_01_series_tiempo.py` | Ejecutado completo sobre `series_mensuales.csv` (`61` meses `2021-11`–`2026-11`) |
+| Descomposición y estacionariedad | `data/gold/estadistica_series_resumen.json` | Aditiva elegida (`err 11.557 < 11.761`); ADF diff1 `stat = -1.7522, p = 0.4045`; CCF lag0 `r = 0.6649` |
+| Competencia de modelos y ganador | `data/gold/estadistica_pronostico_modelos.csv` | Ganador **`Holt_Winters`** (`RMSE = 98.245, MAE = 68.478`) sobre `Holt`, `ARIMA(0,1,2)` y `SES` |
+| Puerta 3 (Ljung-Box) y pronóstico 6 meses | `data/gold/estadistica_pronostico_futuro.csv`, `docs/figuras/01_*.png` | `Ljung-Box p(12) = 0.9274` (ruido blanco); pronóstico `283.38 -> 427.26` CVEs/mes |
+
+---
+
+## 3. Calidad en los Sistemas de Información (IEEE 730, CI y Disponibilidad)
+
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Plan SQA estándar IEEE 730 y matriz reqs | `docs/calidad/plan-sqa-ieee730.md` | Completo (`REQ-01` a `REQ-10` con evidencia verificable) |
+| Disponibilidad real medida desde bitácora CI | `.github/workflows/extraer.yml`, `plan-sqa-ieee730.md` | **`95.04 %`** (`7` corridas, `6` OK, `1` reparación; `MTBF = 526.38 h`, `MTTR = 27.45 h`) |
+| Puerta de Calidad 2 en Integración Continua | `.github/workflows/extraer.yml`, `pyproject.toml`, `.gitattributes` | `ruff` (`0` errores), `coverage >= 60 %` (`76 %`), `pip-audit`, `gitleaks` (`0` secretos) |
+| Suite de pruebas automáticas verificadas | `tests/` | **39 pruebas unitarias en `unittest`** aprobadas |
+
+---
+
+## 4. Issues y Hallazgos Atendidos en E1
+
+- **CI-01 (Cerrado en `058d0e9`):** Fallo en GitHub Actions Ubuntu (`run 46548198788`) por diferencias de terminadores `CRLF/LF` y dependencia `reportlab` faltante; corregido con `.gitattributes`, escrituras forzadas `\n` y `requirements.txt`.
+- **CAL-01 (Cerrado):** Detección y desvío trazado de entradas con CVSS faltante mediante imputación MAR documentada.

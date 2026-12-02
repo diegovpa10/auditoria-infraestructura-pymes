@@ -1,65 +1,45 @@
-# Ficha Técnica de Entrega E2 · Fuente Especializada, Linaje Completo y Ética de Datos
+# Entrega E2 — Geoespacial, Experimento Factorial y Auditoría Inicial
 
-**Proyecto:** Observatorio de exposición digital de pymes de distribución (Colima)  
-**Equipo:** Diego Vargas  
-**Fecha:** 2026-11-22  
-**Etiqueta objetivo:** `e2`  
-
----
-
-## 1. Inventario de Entregables
-
-| Requisito E2 | Implementación en el repositorio | Descripción |
-|---|---|---|
-| **1. Fuente Especializada Integrada (Geoespacial)** | [src/bronze/denue.py](../../src/bronze/denue.py), [src/silver/geo.py](../../src/silver/geo.py), [src/gold/geo.py](../../src/gold/geo.py) | Integración del Directorio Estadístico Nacional de Unidades Económicas (**DENUE - INEGI**) enfocado en distribución mayorista de químicos y agroquímicos en Colima (Entidad 06). Procesamiento con **GeoPandas** (WGS84 a UTM 13N), cálculo de distancias euclidianas métricas a la capital y generación de visualizaciones cartográficas formal en PNG ([docs/E2/mapa_exposicion_colima.png](mapa_exposicion_colima.png)) e interactiva en HTML ([docs/E2/mapa_distribucion.html](mapa_distribucion.html)). |
-| **2. Declaración de Ética y Legalidad** | [docs/etica-datos.md](../etica-datos.md) | Documento exhaustivo con términos de uso de fuentes oficiales (NIST NVD, CISA KEV, INEGI DENUE), análisis empírico de `robots.txt` en los 3 dominios institucionales, licencias de datos (CC0, Dominio Público, Libre Uso INEGI), mitigación de 5 sesgos estadísticos y política de **Cero Datos Personales** (LFPDPPP/LGPDPPSO). |
-| **3. Linaje y Trazabilidad de Extremo a Extremo** | [src/silver/limpieza.py](../../src/silver/limpieza.py), [src/gold/series.py](../../src/gold/series.py), [data/gold/linaje_registros.csv](../../data/gold/linaje_registros.csv), [data/gold/trazabilidad_cve_oro.csv](../../data/gold/trazabilidad_cve_oro.csv) | **100 % de los registros en la Capa Oro son rastreables hasta su origen en la Capa Bronce**. Cada registro porta archivo de origen, fecha de ingesta UTC, hash SHA-256 e `id_linaje`. Se incluye tabla granular de trazabilidad fila por fila de 1,802 CVEs y catálogo maestro de auditoría de todas las tablas Gold. |
-| **4. Puertas de Calidad y Cuarentenas** | [src/silver/calidad.py](../../src/silver/calidad.py), [data/cuarentena/cuarentena_denue.csv](../../data/cuarentena/cuarentena_denue.csv) | Esquemas estrictos con **Pandera** (`lazy=True`) para DENUE Silver (`esquema_denue_silver`) y DENUE Gold (`esquema_denue_gold`), además de esquemas de linaje en Silver y Gold. Desvío automático a cuarentena de registros con coordenadas corruptas o fuera de Colima. |
-| **5. Automatización CI/CD** | [.github/workflows/extraer.yml](../../.github/workflows/extraer.yml) | Workflow actualizado que ejecuta de forma desatendida la suite de pruebas unitarias y los pipelines completos de Bronze, Silver y Gold tanto para vulnerabilidades como para la fuente geoespacial. |
-| **6. Pruebas Unitarias Automatizadas** | [tests/test_geo.py](../../tests/test_geo.py), [tests/test_silver_gold.py](../../tests/test_silver_gold.py) | Suite de **16 pruebas unitarias** pasando limpiamente (100 % éxito): verificación de filtrado, extracción de ZIPs, anonimización, cálculo euclidiano métrico con GeoPandas, cuarentena de datos geoespaciales, validación de esquemas Pandera y verificación de linaje. |
-| **7. Ficha y Relatoría de Etapa** | `docs/E2/ENTREGA.md` y [docs/relatoria-E2.md](../relatoria-E2.md) | Documentación técnica consolidada, justificaciones metodológicas y lecciones aprendidas. |
-| **8. Registro de Calidad PSP** | [calidad/tiempo-diego.csv](../../calidad/tiempo-diego.csv), [calidad/defectos-diego.csv](../../calidad/defectos-diego.csv) | Bitácora de tiempos de concepción, diseño, codificación, calidad y defectos corregidos de la etapa E2. |
+**Autor:** Diego Vargas Pérez Arce *(Trabajo individual; sin intercambio externo de repositorio)*
+**Etiqueta / Tag oficial:** `e2`
+**Relatoría de etapa:** [docs/relatoria-E2.md](../relatoria-E2.md)
 
 ---
 
-## 2. Métricas Reales Obtenidas en Ejecución
+## 1. Ingeniería de Datos (Fuente DENUE, Linaje y Ética)
 
-* **Establecimientos DENUE (Sector Químico en Colima):** 119 unidades económicas de distribución y comercio al por mayor de fertilizantes, plaguicidas y productos químicos identificadas en el censo oficial de INEGI.
-* **Cobertura Territorial:** 10 de los 10 municipios del estado de Colima representados: Tecomán (40), Colima (27), Manzanillo (13), Armería (12), Cuauhtémoc (10), Villa de Álvarez (8), Coquimatlán (6), Comala (1), Ixtlahuacán (1), Minatitlán (1).
-* **Distribución por Estrato de Personal (DENUE Silver):**
-  - Microempresas (0 a 5 personas): 95 establecimientos (79.83 %).
-  - Pequeñas empresas (6 a 10 personas): 12 establecimientos (10.08 %).
-  - Medianas empresas (11 a 30 personas): 12 establecimientos (10.08 %).
-* **Distancia Promedio a la Capital (GeoPandas UTM 13N):** 24.31 km (desde 0.5 km en Colima capital hasta 49.8 km en Manzanillo y 43.3 km en los límites de Armería).
-* **Anonimización Cero Datos Personales:** 100 % de nombres comerciales (`nom_estab`) y razones sociales (`raz_social`) eliminados y sustituidos por seudónimos neutrales (`PYME-DIST-COL-001` a `119`). 0 teléfonos, correos o páginas web privadas en el repositorio.
-* **Trazabilidad y Linaje en Capa Oro:**
-  - `data/gold/series_mensuales.csv`: 366 filas con `archivos_origen_bronce`, `fecha_ingesta_bronce`, `sha256_origen_bronce` e `id_linaje` (100 % trazable).
-  - `data/gold/trazabilidad_cve_oro.csv`: 2,019 registros únicos mapeados fila por fila desde Gold/Silver hasta los archivos crudos en Bronze.
-  - `data/gold/denue_municipios_colima.csv`: 10 filas agregadas con trazabilidad directa a `data/bronze/denue/denue_colima_quimicos.json.gz`.
-  - `data/gold/exposicion_geo_tecnologica.csv`: 10 filas con cruce espacial de riesgo tecnológico y demografía pyme.
-* **Puertas de Calidad Pandera:** 0 registros en cuarentena en datos reales; mecanismo de cuarentena comprobado mediante inyección de fallos sintéticos (coordenadas corruptas, fuera de límites y municipios erróneos) en `tests/test_geo.py`.
-* **Pruebas Automatizadas:** 16 de 16 pruebas unitarias exitosas en 3.28 segundos.
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Pipeline geoespacial DENUE INEGI | `src/bronze/denue.py`, `src/silver/geo.py`, `src/gold/geo.py` | `119` PYMES químicas en `10` municipios de Colima (`79.83 %` microempresas `0–5`) |
+| Proyección métrica y mapa regional | `data/silver/denue_colima_geo.parquet`, `docs/E2/mapa_distribucion.html` | Proyección UTM Zona 13N (`EPSG:32613`) y mapa interactivo Leaflet |
+| Cero Datos Personales y auditoría `robots.txt` | `docs/etica-datos.md`, `src/gold/linaje.py` | Seudónimos `PYME-DIST-COL-001..119`; `0` PII; cumplimiento legal LFPDPPP |
+| Linaje 100 % y cuarentena geoespacial | `data/gold/linaje_registros.csv`, `data/gold/trazabilidad_cve_oro.csv` | `100 %` de registros Gold enlazados con SHA-256 de archivos Bronze (`0` cuarentena DENUE) |
 
 ---
 
-## 3. Visualización Cartográfica Generada
+## 2. Análisis Estadístico para Ciencia de Datos (Diseño Experimental $2^3$ y ANOVA)
 
-A continuación se presenta el mapa cartográfico generado mediante **GeoPandas** y **Matplotlib** a 300 DPI que sintetiza la concentración territorial de las pymes de distribución química y su nivel de exposición:
-
-![Mapa Cartográfico de Exposición Geoespacial en Colima](mapa_exposicion_colima.png)
-
-> **Nota:** Adicionalmente se generó el visualizador interactivo web en [docs/E2/mapa_distribucion.html](mapa_distribucion.html) basado en Leaflet.js para exploración dinámica municipal.
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Notebook y módulo de diseño factorial | `laboratorio/02_experimento_factorial.ipynb`, `laboratorio/mod_02_experimento_factorial.py` | Ejecutado sobre copia temporal aislada de benchmark sin tocar datos productivos |
+| Diseño factorial $2^3$ (24 corridas, 3 bloques) | `data/gold/experimento_2k_corridas.csv`, `estadistica_experimento_resumen.json` | Factor `formato_io` (`Parquet_Snappy`) dominante (`F = 115.33, p = 3.84e-8`) |
+| ANOVA dos vías $3 \times 3$ y fraccionado $2^{4-1}$ | `data/gold/experimento_anova_resumen.csv`, `experimento_diseno_fraccionado.csv` | Interacción significativa (`F = 127.42, p = 6.47e-8`); fraccionado `D=ABC` ahorra `50 %` |
+| Supuestos y corrida de confirmación | `docs/figuras/02_efectos_interaccion.png`, `02_residuos_anova.png` | Levene `p = 0.578`, Durbin-Watson `1.6047`; confirmación óptima `228.10 ± 4.99 ms` |
 
 ---
 
-## 4. Lista de Cotejo Pre-Tag `e2`
+## 3. Calidad en los Sistemas de Información (ISO/IEC 25010, ISO/IEC 25012, PSP y Auditoría)
 
-- [x] Fuente especializada geoespacial integrada (DENUE INEGI con GeoPandas y visualización cartográfica).
-- [x] Declaración de Ética y Legalidad creada en `docs/etica-datos.md` cubriendo términos de uso, robots.txt, licencias, mitigación de sesgos y privacidad.
-- [x] Linaje y trazabilidad completa de registros: cada fila de la Capa Oro es rastreable a su origen en Capa Bronce y fecha de ingesta.
-- [x] Puerta de calidad Pandera con esquemas `esquema_denue_silver` y `esquema_denue_gold` y desvío a cuarentena.
-- [x] Suite de 16 pruebas unitarias pasando (`python -m unittest discover -s tests`: 16/16 OK).
-- [x] Workflow `.github/workflows/extraer.yml` actualizado para automatizar todo el flujo Bronze $\rightarrow$ Silver $\rightarrow$ Gold incluyendo la fuente geoespacial.
-- [x] Registros PSP de tiempo y defectos actualizados en `calidad/tiempo-diego.csv` y `calidad/defectos-diego.csv`.
-- [x] Ficha de entrega `docs/E2/ENTREGA.md` y relatoría `docs/relatoria-E2.md` redactadas y verificadas.
-- [x] Generar etiqueta git `e2` (`git tag e2 && git push origin e2`) y registrar enlace en el formulario oficial.
+| Evidencia / Entregable | Ubicación en Repositorio | Estado / Resultado Verificado |
+| :--- | :--- | :--- |
+| Evaluación ISO/IEC 25010 e ISO/IEC 25012 | `docs/calidad/evaluacion-iso-25010-25012.md` | Promedio **`9.63 / 10`** (8 características software) y **`100 %`** completitud Gold (`ISO 25012`) |
+| Cuadro comparativo ISO 9126 / SQuaRE / ISO 9001 | `docs/calidad/evaluacion-iso-25010-25012.md` | Trazabilidad completa entre calidad de proceso y producto |
+| Registro individual PSP (tiempo y defectos) | `calidad/tiempo-diego.csv`, `calidad/defectos-diego.csv` | Registro detallado por fases (`31.08 h` acumuladas, `5` defectos corregidos) |
+| Auditoría interna formal (trabajo individual) | `docs/calidad/cierre-auditoria-madurez-tdl.md` | Hallazgos `AUD-01..05` documentados y cerrados (`0` críticos abiertos) |
+
+---
+
+## 4. Issues, Hallazgos y Estado de Pruebas
+
+- **Pruebas unitarias vigentes en el repositorio:** **39 pruebas** (`unittest`, incluyendo pruebas geoespaciales, linaje, contratos Pandera, laboratorio y tablero; cobertura `76 %`).
+- **Hallazgo de auditoría interna resuelto (`AUD-02` / `AUD-03`):** Validación explícita del uso exclusivo de proyecto individual (sin intercambio externo en el grupo) y homogeneización de métricas estadísticas en reportes.

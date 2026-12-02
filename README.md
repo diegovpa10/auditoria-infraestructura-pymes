@@ -1,108 +1,75 @@
-# Observatorio de exposición digital de pymes de distribución
+# Observatorio de Ciberseguridad e Infraestructura PYME de Colima
 
-Proyecto integrador (Ingeniería de Datos · Informática enfocada a calidad · Análisis Estadístico), TecNM Colima.
+[![CI Pipeline & Calidad](https://github.com/diegovpa10/auditoria-infraestructura-pymes/actions/workflows/extraer.yml/badge.svg)](https://github.com/diegovpa10/auditoria-infraestructura-pymes/actions/workflows/extraer.yml)
+![Licencia CC BY 4.0](https://img.shields.io/badge/Licencia-CC%20BY%204.0-blue.svg)
+![Sello TDL](https://img.shields.io/badge/Sello%20TDL-Verificado%20(95.04%25%20Disp.)-brightgreen.svg)
 
-**Idea:** Una pyme de distribución de productos químicos en Colima (anonimizada) usa tecnologías comunes (módems, cámaras IP, Windows/Office, impresoras, software contable/facturación CONTPAQi y soporte remoto). El observatorio construye series de tiempo mensuales de vulnerabilidades públicas de esas tecnologías (NIST NVD y CISA KEV), contextualiza territorialmente a los distribuidores mayoristas de agroquímicos del estado mediante **DENUE (INEGI)** y genera un diagnóstico continuo de exposición al riesgo digital.
+Observatorio reproducible e interdisciplinario (**Ingeniería de Datos**, **Análisis Estadístico para Ciencia de Datos** y **Calidad en los Sistemas de Información**) construido como **trabajo individual** por **Diego Vargas Pérez Arce** (TecNM · Instituto Tecnológico de Colima).
 
-**Limitación (explícita):** Las series describen vulnerabilidades del *parque tecnológico* y la demografía empresarial del sector, no intrusiones consumadas en redes de empresas específicas. La falta de detección de incidentes en microempresas sin departamento de TI es en sí misma un hallazgo de exposición.
-
----
-
-## Estructura del Repositorio
-
-```
-config/
-  grupos.json                     Configuración de grupos de tecnología, ventanas y palabras clave
-src/
-  bronze/                         Extractores Bronze (nvd.py, kev.py, denue.py, check_periodos.py)
-  silver/                         Limpieza, diagnóstico MAR, imputación, GeoPandas y Pandera (limpieza.py, geo.py, calidad.py)
-  gold/                           Series agregadas, cruce geo-tecnológico y cartografía (series.py, geo.py)
-  benchmark/                      Benchmarking formal cuantitativo (benchmark_optimizacion.py)
-  publish/                        Publicación curada de datasets abiertos y metadatos (publicar_dataset.py)
-data/
-  bronze/                         Datos crudos comprimidos (.json.gz) con metadatos (.meta.json, SHA-256)
-  silver/                         Vulnerabilidades limpias y DENUE Colima anonimizado (CSV y Parquet)
-  gold/                           Series mensuales, modelo reducido, métricas de optimización y linaje maestro
-  public/                         Datasets curados para terceros con licencia CC BY 4.0 (CSV y Parquet)
-  cuarentena/                     Registros corruptos o fuera de límites desviados por Pandera (silver y geo)
-tests/                            26 pruebas unitarias simuladas: extractores, linaje, optimizaciones y dataset público
-calidad/                          Bitácoras PSP (tiempo-diego.csv, defectos-diego.csv)
-docs/
-  reporte-final.pdf               Reporte técnico ejecutivo final compilado en ReportLab (6 páginas)
-  reporte-final.md                Memoria técnica maestra completa del observatorio
-  etica-datos.md                  Declaración de Ética, Legalidad, robots.txt, licencias y privacidad
-  relatoria-E1.md                 Relatoría técnica de la etapa E1
-  relatoria-E2.md                 Relatoría técnica de la etapa E2
-  relatoria-E3.md                 Relatoría técnica de la etapa E3 (Optimización y Publicación)
-  E0/                             Propuesta inicial y ficha de entrega E0
-  E1/                             Ficha de entrega E1 y notebook de exploración estadística
-  E2/                             Ficha de entrega E2, mapa PNG a 300 DPI y mapa interactivo HTML
-  E3/                             Ficha de entrega E3 y Datasheet for Datasets estandarizado (Gebru et al.)
-  E4/                             Ficha E4, guion de Pitch (7 min), Demo Day, diapositivas HTML y preguntas de jurado
-.github/workflows/
-  extraer.yml                     Workflow CI/CD de ejecución periódica (lunes) y manual
-```
+Monitorea no invasivamente la superficie de exposición tecnológica de las **119 PYMES químicas de Colima** (`INEGI DENUE`) cruzada contra **2,024 vulnerabilidades reales (`NIST NVD v2.0` y `CISA KEV`)**, con certificación **Sello TDL**, tablero interactivo público en **Streamlit** y datasets abiertos bajo licencia **CC-BY-4.0**.
 
 ---
 
-## Ejecución Rápida
+## Tablero Público en Streamlit (Despliegue Local y en la Nube)
 
-### 1. Instalación de Dependencias
+### Ejecución local
 ```bash
 pip install -r requirements.txt
+streamlit run tablero/app.py
 ```
 
-### 2. Pruebas Automatizadas
+### Despliegue en Streamlit Community Cloud
+1. Ingresa a [share.streamlit.io](https://share.streamlit.io/) e inicia sesión con tu cuenta de GitHub.
+2. Selecciona **Create app** → **Deploy a public app from GitHub**.
+3. Configura los parámetros exactos:
+   - **Repository:** `diegovpa10/auditoria-infraestructura-pymes`
+   - **Branch:** `main`
+   - **Main file path:** `tablero/app.py`
+4. Haz clic en **Deploy!** El archivo [`requirements.txt`](requirements.txt) y la configuración en [`.streamlit/config.toml`](.streamlit/config.toml) preparan automáticamente el entorno sobre los datos curados en `data/gold/` y `data/public/`.
+
+---
+
+## Arquitectura Medallion y Laboratorio de Datos
+
+- **Capa Bronze (`src/bronze/`, `data/bronze/`):** Extracción reproducible desde **NIST NVD v2.0**, **CISA KEV** e **INEGI DENUE** con sellos temporales UTC y huella **SHA-256**.
+- **Capa Silver (`src/silver/`, `data/silver/`, `data/cuarentena/`):** Limpieza, deduplicación (`803` duplicados removidos), contratos **Pandera** con cuarentena no destructiva (`0` defectuosos en corrida real), **Cero Datos Personales** (seudonimización `PYME-DIST-COL-001..119`) y proyección **UTM Zona 13N (`EPSG:32613`)**.
+- **Capa Gold (`src/gold/`, `data/gold/`):** Matriz continua de `366` filas × `28` columnas (`61` meses `2021-11` a `2026-11`), winsorización IQR/MAD, escalado MinMax/Z-Score, linaje al `100 %`, diccionario técnico ([`data/gold/diccionario.md`](data/gold/diccionario.md)) y mapa geoespacial DENUE.
+- **Publicación Abierta (`data/public/`):** 6 archivos duales `CSV` + `Apache Parquet` con catálogo `metadata.json` SHA-256 en formato `LF` bajo [`LICENSE`](LICENSE) (`CC-BY-4.0`) y [`docs/E3/datasheet.md`](docs/E3/datasheet.md).
+- **Laboratorio Estadístico (`laboratorio/`):**
+  - [`01_series_tiempo.ipynb`](laboratorio/01_series_tiempo.ipynb): Ganador **Holt-Winters** (`RMSE = 98.245, Ljung-Box p(12) = 0.9274`), pronóstico 6 meses `283 → 427` CVEs/mes.
+  - [`02_experimento_factorial.ipynb`](laboratorio/02_experimento_factorial.ipynb): Factorial completo $2^3$ (`24` corridas, `F = 115.33` en Parquet Snappy), ANOVA $3 \times 3$ (`18` corridas), fraccionado $2^{4-1}$ (`50 %` ahorro) y confirmación (`228.10 ± 4.99 ms`).
+  - [`03_multivariado_pca_manova.ipynb`](laboratorio/03_multivariado_pca_manova.ipynb): Mardia/Henze-Zirkler → **Traza de Pillai robusta**, PCA (`PC1 + PC2 = 75.06 %`) y MANOVA (`Pillai p = 5.86e-19`).
+
+---
+
+## Indicadores Verificados de Calidad y Optimización
+
+| Dimensión | Evidencia Medida | Documento / Respaldo |
+| :--- | :--- | :--- |
+| **Optimización CPU / Disco / RAM** | Discretización Gold **3.96x** (`11.38 → 2.87 ms`), Parquet **-76.73 %** disco, RAM Gold **-41.28 %**, pico **15.67 MB** | [`data/gold/metricas_optimizacion.csv`](data/gold/metricas_optimizacion.csv) |
+| **Disponibilidad CI (IEEE 730)** | **95.04 %** real (`7` corridas GH Actions, `MTBF = 526.38 h`, `MTTR = 27.45 h`) | [`docs/calidad/plan-sqa-ieee730.md`](docs/calidad/plan-sqa-ieee730.md) |
+| **Puerta de Calidad 2 en CI** | **39** pruebas `unittest`, **76 %** cobertura (`>= 60 %`), `ruff` (`0` errores), `pip-audit`, `gitleaks` (`0` secretos) | [`.github/workflows/extraer.yml`](.github/workflows/extraer.yml) |
+| **ISO/IEC 25010 & 25012 + PSP** | **9.63 / 10** en calidad software, **100 %** completitud Gold, **31.08 h** / **5 defectos** PSP, **0** críticos abiertos | [`docs/calidad/evaluacion-iso-25010-25012.md`](docs/calidad/evaluacion-iso-25010-25012.md), [`docs/calidad/cierre-auditoria-madurez-tdl.md`](docs/calidad/cierre-auditoria-madurez-tdl.md) |
+
+---
+
+## Entregables y Navegación Principal
+
+- **Reporte Ejecutivo Cliente (2 páginas):** [`docs/reporte-inteligencia-cliente.pdf`](docs/reporte-inteligencia-cliente.pdf)
+- **Reporte Técnico Final:** [`docs/reporte-final.pdf`](docs/reporte-final.pdf) | [`docs/reporte-final.md`](docs/reporte-final.md)
+- **Guion de Video (2 min) y Demo Day:** [`docs/E4/guion-video.md`](docs/E4/guion-video.md) | [`docs/E4/PITCH.md`](docs/E4/PITCH.md) | [`docs/E4/demo-en-vivo.md`](docs/E4/demo-en-vivo.md) | [`docs/E4/diapositivas.html`](docs/E4/diapositivas.html)
+- **Entregas y Relatorías (`E1`–`E4`):** [`docs/E1/ENTREGA.md`](docs/E1/ENTREGA.md) · [`docs/E2/ENTREGA.md`](docs/E2/ENTREGA.md) · [`docs/E3/ENTREGA.md`](docs/E3/ENTREGA.md) · [`docs/E4/ENTREGA.md`](docs/E4/ENTREGA.md) · [`docs/relatoria-final-E4.md`](docs/relatoria-final-E4.md)
+- **Plan de Contingencia Demo Day:** [`docs/E3/plan-b-resiliencia.md`](docs/E3/plan-b-resiliencia.md)
+
+---
+
+## Reproducibilidad Local Rápida
+
 ```bash
-python -m unittest discover -s tests
+git clone https://github.com/diegovpa10/auditoria-infraestructura-pymes.git
+cd auditoria-infraestructura-pymes
+pip install -r requirements.txt -r requirements-dev.txt
+python -m ruff check src tests laboratorio tablero
+python -m coverage run -m unittest discover -s tests
+python -m coverage report --fail-under=60
 ```
-
-### 3. Pipeline Completo de Datos (Bronze -> Silver -> Gold)
-```bash
-# Capa Bronze (Extracción cruda con metadatos)
-python src/bronze/kev.py
-python src/bronze/nvd.py          # Opcional: export NVD_API_KEY=... para mayor velocidad
-python src/bronze/denue.py        # Opcional: export INEGI_DENUE_TOKEN=... (fallback a descarga masiva)
-python src/bronze/check_periodos.py
-
-# Capa Silver (Puertas de Calidad Pandera, MCAR/MAR, GeoPandas UTM 13N y Anonimización)
-python src/silver/limpieza.py
-python src/silver/geo.py
-
-# Capa Gold (Series mensuales, reducidas, agregación municipal, mapas y linaje maestro)
-python src/gold/series.py
-python src/gold/geo.py
-
-# Optimización Cuantitativa y Publicación de Datasets (E3)
-python src/benchmark/benchmark_optimizacion.py
-python src/publish/publicar_dataset.py
-```
-
----
-
-## Optimización Medida del Pipeline y Dataset Publicado (E3)
-
-1. **Aceleración por Vectorización (`np.select`):** Transformación de variables continuas y cálculo de riesgo mensual 2.91x más veloz (reducción del 65.59 % de tiempo de cómputo en Capa Oro).
-2. **Eficiencia en Memoria RAM:** Downcasting numérico y columnas categóricas (`optimizar_tipos_gold`, `optimizar_tipos_silver`) reduciendo la huella en memoria en **41.42 %** en Capa Oro y **16.71 %** en Capa Silver.
-3. **Persistencia Columnar con Apache Parquet:** Almacenamiento dual Snappy Parquet con ahorros de disco de hasta **76.84 %** y aceleración en consultas analíticas I/O de **2.56x**.
-4. **Dataset Curado y Ficha Técnica Estandarizada:** Publicación en `data/public/` bajo licencia abierta **Creative Commons Attribution 4.0 International (CC BY 4.0)**, catálogo de integridad `metadata.json` y ficha técnica estandarizada según Gebru et al. (CACM, 2021) en `docs/E3/datasheet.md`.
-
----
-
-## Ética, Legalidad y Linaje Criptográfico (E2)
-
-1. **Cero Datos Personales:** El observatorio cumple estrictamente con la legislación mexicana (LFPDPPP y LGPDPPSO). En la capa Silver se disocian irreversiblemente todos los nombres comerciales, razones sociales, teléfonos y correos, utilizando seudónimos neutrales (`PYME-DIST-COL-001` a `119`).
-2. **Conformidad de robots.txt y Términos de Servicio:** Se auditaron empíricamente los archivos `robots.txt` de NIST, CISA e INEGI, garantizando que el 100 % del tráfico ocurre mediante endpoints REST y descargas masivas de datos abiertos expresamente permitidas.
-3. **Trazabilidad 100 % Verificable:** Cada registro de la Capa Oro (`series_mensuales.csv`, `denue_municipios_colima.csv`, `exposicion_geo_tecnologica.csv`) cuenta con `id_linaje`, ruta del archivo Bronze de origen, timestamp UTC y hash SHA-256 de integridad verificable.
-4. **Visualizaciones Cartográficas:** Generación de mapa formal a 300 DPI en `docs/E2/mapa_exposicion_colima.png` y mapa interactivo en `docs/E2/mapa_distribucion.html`.
-
----
-
-## Demo Day, Pitch y Cierre del Proyecto (E4)
-
-1. **Pitch Oficial de 7 Minutos:** Guion palabra por palabra estructurado minuto a minuto en `docs/E4/PITCH.md`.
-2. **Presentación Interactiva:** Diapositivas en HTML5 autónomas listas para proyectar en pantalla completa en `docs/E4/diapositivas.html`.
-3. **Guía de Live Demo y Preguntas de Jurado:** Paso a paso para demostración en consola en `docs/E4/demo-en-vivo.md` y matriz de defensa ante el jurado en `docs/E4/preguntas-frecuentes-jurado.md`.
-4. **Reporte Técnico Ejecutivo:** Documento formal compilado en PDF de 6 páginas con manual de reproducción para terceros y modelo de sostenibilidad en `docs/reporte-final.pdf`.
-
-Ver detalles completos en [docs/etica-datos.md](docs/etica-datos.md), [docs/E2/ENTREGA.md](docs/E2/ENTREGA.md), [docs/E3/ENTREGA.md](docs/E3/ENTREGA.md), [docs/E4/ENTREGA.md](docs/E4/ENTREGA.md) y [docs/reporte-final.pdf](docs/reporte-final.pdf).

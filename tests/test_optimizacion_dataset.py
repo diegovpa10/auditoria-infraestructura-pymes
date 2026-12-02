@@ -256,11 +256,16 @@ class TestEntregaFinalE4(unittest.TestCase):
         archivos_e4 = [
             RAIZ / "docs" / "reporte-final.pdf",
             RAIZ / "docs" / "reporte-final.md",
+            RAIZ / "docs" / "reporte-inteligencia-cliente.pdf",
+            RAIZ / "docs" / "relatoria-final-E4.md",
             RAIZ / "docs" / "E4" / "ENTREGA.md",
             RAIZ / "docs" / "E4" / "PITCH.md",
+            RAIZ / "docs" / "E4" / "guion-video.md",
             RAIZ / "docs" / "E4" / "demo-en-vivo.md",
             RAIZ / "docs" / "E4" / "preguntas-frecuentes-jurado.md",
             RAIZ / "docs" / "E4" / "diapositivas.html",
+            RAIZ / "tablero" / "app.py",
+            RAIZ / "data" / "gold" / "diccionario.md",
         ]
         for ruta in archivos_e4:
             self.assertTrue(ruta.exists(), f"Falta entregable E4: {ruta.name}")

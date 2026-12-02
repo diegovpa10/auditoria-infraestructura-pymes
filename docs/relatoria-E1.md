@@ -1,47 +1,62 @@
-# Relatoría de Etapa E1 · Limpieza Estadística, Integración y Puerta de Calidad
+# Relatoría E1 — Datos Limpios, Confiables y Pronóstico
 
-**Proyecto:** Observatorio de exposición digital de pymes de distribución (Colima)  
-**Etapa:** E1 (Unidad 3)  
-**Fecha:** 2026-11-12  
-
----
-
-## 1. Propósito de la Etapa
-Tras consolidar la extracción reproducible en la capa Bronze (E0), la etapa E1 tuvo como propósito transformar las respuestas JSON anidadas de **NVD API 2.0** y **CISA KEV** en conjuntos tabulares analíticos (**Capa Silver** y **Capa Gold**), asegurando rigor estadístico en el tratamiento de datos y evitando la pérdida silenciosa de información mediante una **Puerta de Calidad Automática con Pandera** y envío explícito a cuarentena.
+**Autor:** Diego Vargas Pérez Arce *(Trabajo individual)*
+**Etiqueta:** `e1` | **Fecha:** Noviembre–Diciembre 2026
+**Repositorio:** `https://github.com/diegovpa10/auditoria-infraestructura-pymes`
 
 ---
 
-## 2. Desafíos Encontrados y Decisiones de Diseño
+## 1. ¿Qué nos propusimos?
 
-### 2.1 Integración y Resolución de Conflictos de Esquema (NVD vs. KEV)
-Al cruzar los datos reales de Bronze se detectaron cuatro conflictos estructurales principales:
-1. **Duplicación por palabras clave:** Los 1,844 registros crudos de NVD incluían **42 duplicados** dentro del mismo grupo (por ejemplo, un mismo CVE devuelto tanto por `microsoft-office` como por `microsoft-365`, o `dvr` e `ip-camera`). Se resolvió deduplicando por `(grupo, cve_id)` y conservando el registro con fecha `lastModified` más reciente.
-2. **Heterogeneidad en métricas CVSS:** NVD no entrega una única columna numérica, sino listas anidadas para versiones `v3.1`, `v3.0` y `v2.0` (con nombres de vector distintos: `attackVector` vs `accessVector`). Se aplicó una regla de prioridad descendente (`v3.1 → v3.0 → v2.0`), logrando rescatar 8 calificaciones que no estaban en `v3.1`.
-3. **Formatos temporales e identificadores:** NVD utiliza timestamps ISO-8601 (`cve.id`, `published`, `lastModified`), mientras que KEV utiliza fechas simples `YYYY-MM-DD` (`cveID`, `dateAdded`, `dueDate`) y cadenas categóricas (`"Known"` / `"Unknown"`). Se homologaron todas las fechas a `datetime64[ns]` sin zona horaria y se enriqueció el resultado del `LEFT JOIN` con la variable derivada `dias_a_kev` y el valor `"No_KEV"` para CVEs no explotados activamente.
-4. **Cobertura temporal NVD vs. KEV:** Aunque 18 CVEs coincidieron por `cve_id` con la ventana 2021-11+ de NVD, el catálogo KEV contiene 41 entradas asociadas por palabras clave a las tecnologías de la pyme (incluyendo vulnerabilidades previas a 2021 como Office 2017 o TeamViewer 2019). Para no perder esa señal histórica en la integración, se conservó el detalle auxiliar en `data/silver/kev_historico_catalogo.csv` y se incorporó la columna `conteo_kev_catalogo` en la capa Gold.
-
-### 2.2 Diagnóstico Estadístico de Valores Faltantes (MAR) e Imputación
-En los 1,802 CVEs únicos de NVD, **69 registros (3.83 %)** carecían por completo de puntuación CVSS tras la jerarquía de versiones. Para no imputar a ciegas, se realizó una tabla de contingencia y una prueba de independencia $\chi^2$ entre la ausencia de `cvss_base` y el estado `vuln_status`:
-* **Distribución observada:** `Deferred` (55 faltantes), `Awaiting Analysis` (13), `Received` (1), frente a 0 faltantes en `Analyzed` y `Modified`.
-* **Resultado estadístico:** $\chi^2 = 469.56$, $p = 2.56 \times 10^{-100} \ll 0.05$.
-* **Decisión:** Se descartó MCAR y se diagnosticó formalmente un mecanismo **MAR (Missing At Random)** dependiente del estado de revisión del CVE. Se aplicó imputación mediante la **mediana del grupo tecnológico** (robusta ante distribuciones asimétricas de severidad) acompañada de la bandera de trazabilidad `cvss_imputado = True`. Las variables categóricas faltantes (`attack_vector` y `cwe_principal`) se imputaron explícitamente como `"DESCONOCIDO"` y `"SIN_CWE"`.
-
-### 2.3 Puerta de Calidad con Pandera y Cuarentena Explícita
-Se eligió **Pandera** (`pandera.pandas`) por su integración directa con `pandas`, validación en modo `lazy=True` y capacidad de reportar fallos fila por fila (`failure_cases`). Se implementaron cuatro esquemas (`esquema_kev`, `esquema_pre_limpieza`, `esquema_silver` y `esquema_gold`).
-* Cualquier registro con `cve_id` malformado, `vuln_status == 'Rejected'`, CVSS fuera de `[0.0, 10.0]`, fechas corruptas o inconsistencias temporales (`last_modified < published` o `dias_a_kev < 0`) se desvía automáticamente a `data/cuarentena/cuarentena_silver.csv` registrando `motivo_cuarentena`, `etapa_puerta` y `fecha_cuarentena_utc`.
-* En los datos reales descargados pasaron 1,802 registros y 0 fueron a cuarentena; el comportamiento de bloqueo y desvío se comprobó inyectando 5 casos sucios sintéticos en `tests/test_silver_gold.py` y en `docs/E1/limpieza.ipynb`.
-
-### 2.4 Preprocesamiento hacia Capa Gold (Atípicos, Escalamiento, Discretización y Reducción)
-Para dejar las series mensuales listas para pronóstico (E2):
-* **Series contiguas:** Se construyó una malla completa de 61 meses (`2021-11` a `2026-11`) por grupo (366 filas), rellenando explícitamente los meses sin publicaciones (clave en `contpaqi`, que registra 60 meses en cero y 1 CVE aislado).
-* **Atípicos:** Se detectaron **22 meses atípicos con IQR (Tukey)** y **13 con Z-Score robusto (MAD)** (destacando picos como 218 CVEs en un solo mes para `windows_office`). Para no distorsionar la realidad ni perder el dato crudo, se mantuvo `total_cves` intacto y se creó `total_cves_tratado` mediante winsorización al límite superior de Tukey.
-* **Normalización y estandarización:** Se calcularon versiones escaladas por grupo usando **Min-Max** (`[0, 1]`) y **Z-Score** estándar.
-* **Discretización y jerarquías:** Se discretizó la severidad a nivel CVE (`Bajo`, `Medio`, `Alto`, `Critico`) y la exposición mensual (`Sin_Exposicion`, `Bajo`, `Medio`, `Alto`, `Critico`), agregando jerarquía temporal (`anio → trimestre → periodo`) y tecnológica (`grupo → macro_categoria`).
-* **Reducción:** Además del dataset completo de 24 variables (`data/gold/series_mensuales.csv`), se generó `data/gold/series_modelo.csv` con 13 variables seleccionadas sin redundancia para modelado.
+Consolidar los datos crudos de la Capa Bronze (`NIST NVD v2.0` y `CISA KEV`) en una Capa Silver confiable protegida por contratos de calidad declarativos (**Pandera**) y desvío a cuarentena, generar la tabla analítica continua de Capa Gold (`series_mensuales.csv` y `series_modelo.csv`), ejecutar el laboratorio estadístico de series de tiempo para obtener un pronóstico validado, y establecer el **Plan SQA IEEE 730**, métricas de disponibilidad real (`>= 95 %`) y la Puerta de Calidad 2 en CI.
 
 ---
 
-## 3. Verificación y Lecciones Aprendidas
-* **Pruebas automatizadas:** La suite completa (`tests/test_extractores.py` y `tests/test_silver_gold.py`) ejecutó **11 pruebas unitarias**, todas exitosas.
-* **Lección técnica clave:** En `pandas 3.0`, las columnas vacías sin tipo explícito se crean como `object`, lo cual generó un `TypeError` al restar fechas cuando la tabla KEV de prueba estaba vacía; se corrigió tipando explícitamente `datetime64[ns]` en los DataFrames vacíos.
-* **Automatización:** El pipeline completo (`Bronze → Silver → Gold`) quedó integrado en `.github/workflows/extraer.yml` para ejecutarse automáticamente cada semana junto con las pruebas unitarias.
+## 2. ¿Qué hicimos?
+
+- **Ingeniería de Datos:** Se construyó `src/silver/limpieza.py` y `src/silver/calidad.py`, deduplicando `2,827` entradas en `2,024` CVEs válidos (`803` duplicados removidos) bajo el esquema `EsquemaSilverVulnerabilidades` con cuarentena explícita en `data/cuarentena/cuarentena_silver.csv` (`0` registros defectuosos reales). En `src/gold/series.py` se generó la matriz contigua de `366` filas × `28` columnas (`61` meses de `2021-11` a `2026-11` × `6` familias tecnológicas), con winsorización IQR/MAD, escalado MinMax/Z-Score y discretización de riesgo.
+- **Análisis Estadístico:** Se implementó `laboratorio/mod_01_series_tiempo.py` y `laboratorio/01_series_tiempo.ipynb`. Se comparó descomposición aditiva (`err = 11.557`) vs multiplicativa (`11.761`), prueba Dickey-Fuller aumentada (`ADF` orig `p = 1.0`, diff1 `p = 0.4045`), gráficas ACF/PACF, correlación cruzada instantánea (`r = 0.6649`) y competencia entre `SES`, `Holt`, **`Holt-Winters`** (ganador, `RMSE = 98.245, MAE = 68.478`) y `ARIMA(0,1,2)`, validando residuos con Ljung-Box (`p_lag12 = 0.9274`).
+- **Calidad en los Sistemas de Información:** Se redactó `docs/calidad/plan-sqa-ieee730.md`, se midió la disponibilidad histórica en GitHub Actions (**`95.04 %`**, `MTBF = 526.38 h`, `MTTR = 27.45 h`), y se reforzó `.github/workflows/extraer.yml` con `ruff`, `coverage >= 60 %`, `pip-audit` y `gitleaks`.
+
+---
+
+## 3. ¿Qué decidimos y por qué?
+
+- **Pandera con cuarentena no destructiva:** En lugar de usar `dropna()` silencioso, los registros que rompen reglas se separan a `data/cuarentena/` conservando auditoría forense de causa y columna.
+- **Descomposición aditiva y modelo ganador por error fuera de muestra:** Se eligió el modelo `Holt-Winters` por presentar el menor `RMSE` (`98.245`) y `MAE` (`68.478`) en los últimos 12 meses de validación sin dejar autocorrelación residual (`Ljung-Box p > 0.05`).
+- **Normalización estricta de fin de línea (`LF`):** Se adoptó `.gitattributes` y `lineterminator="\n"` para garantizar reproducibilidad binaria entre Windows y Ubuntu.
+
+---
+
+## 4. ¿Qué salió mal y cómo lo corregimos?
+
+- **Fallo en CI por diferencia CRLF/LF y dependencias:** El run remoto `46548198788` falló en Ubuntu porque los CSV escritos en Windows producían hashes SHA-256 distintos a Linux y faltaba `reportlab` en `requirements.txt`. Se corrigió en el commit `058d0e9` mediante `.gitattributes`, escrituras forzadas en LF y actualización de `requirements.txt`.
+- **Registros sin puntaje CVSS en NVD:** Se detectaron CVE recientes o antiguos con CVSS nulo, corrigiéndose mediante imputación MAR trazada con su bandera `imputado_cvss`.
+
+---
+
+## 5. ¿Qué aprendimos?
+
+### Ingeniería de Datos
+Una puerta de calidad declarativa con cuarentena convierte errores silenciosos de fuentes externas en trazas auditables, mientras que la coherencia de plataforma (`LF`, `UTF-8`, rutas `pathlib`) es indispensable para la reproducibilidad en CI.
+
+### Análisis Estadístico para Ciencia de Datos
+Ningún pronóstico es válido solo por tener buen ajuste histórico; validar fuera de muestra (`MAE/RMSE/MAPE`) y exigir ruido blanco en residuos (`Ljung-Box`) como **Puerta de Calidad 3** evita entregar proyecciones sesgadas.
+
+### Calidad en los Sistemas de Información
+Medir `MTBF`, `MTTR` y disponibilidad real desde bitácoras de ejecución transforma el aseguramiento de calidad (IEEE 730) en evidencia cuantitativa verificable y no en teoría documental.
+
+---
+
+## 6. Evidencias
+
+- Pipeline Silver y Gold CVE: [src/silver/limpieza.py](file:///C:/Dev2/observatorio-pymes/observatorio-pymes/src/silver/limpieza.py), [src/gold/series.py](file:///C:/Dev2/observatorio-pymes/observatorio-pymes/src/gold/series.py)
+- Laboratorio de series de tiempo: [01_series_tiempo.ipynb](file:///C:/Dev2/observatorio-pymes/observatorio-pymes/laboratorio/01_series_tiempo.ipynb) y gráficas en `docs/figuras/01_*.png`
+- Plan SQA IEEE 730 y reparación CI: [plan-sqa-ieee730.md](file:///C:/Dev2/observatorio-pymes/observatorio-pymes/docs/calidad/plan-sqa-ieee730.md)
+- Commits verificados: `4a5061d` (tag `e1`), `058d0e9` (CI verde), `e0c6a3e` (laboratorio ejecutado), `39e490c` (SQA IEEE 730)
+
+---
+
+## Uso de IA generativa
+
+Se utilizó asistencia de IA generativa (Antigravity) para acelerar la redacción del esquema Pandera, el diagnóstico del desajuste CRLF/LF en GitHub Actions y la generación de gráficas comparativas de pronóstico. Cada cifra (`2,024` CVEs, `RMSE = 98.245`, `Ljung-Box p = 0.9274`, disponibilidad `95.04 %`) fue verificada directamente ejecutando `unittest`, `coverage` y los scripts en Python sobre los archivos reales del repositorio bajo autoría y revisión individual de Diego Vargas Pérez Arce.
