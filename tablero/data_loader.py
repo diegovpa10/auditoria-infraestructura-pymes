@@ -3,15 +3,18 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import sys
 import pandas as pd
-
-from src.silver.calidad import esquema_gold, validar_con_cuarentena
 
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 
 
 def simular_lote_en_vivo(df_series: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Simula un lote nuevo (3 registros válidos + 1 anómalo) pasando la Puerta Pandera."""
+    if str(RAIZ_PROYECTO) not in sys.path:
+        sys.path.insert(0, str(RAIZ_PROYECTO))
+    from src.silver.calidad import esquema_gold, validar_con_cuarentena
+
     grupos_validos = tuple(sorted(df_series["grupo"].unique().tolist()))
     plantilla = df_series[df_series["periodo"] == df_series["periodo"].max()].head(4).copy().reset_index(drop=True)
 

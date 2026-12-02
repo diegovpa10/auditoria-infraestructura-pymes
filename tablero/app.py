@@ -1,6 +1,7 @@
 """Tablero Público en Streamlit · Observatorio de Ciberseguridad e Infraestructura PYME (Colima)."""
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -13,7 +14,11 @@ RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 if str(RAIZ_PROYECTO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROYECTO))
 
-from tablero.data_loader import cargar_tablas_observatorio, simular_lote_en_vivo
+import tablero.data_loader as _data_loader
+
+importlib.reload(_data_loader)
+cargar_tablas_observatorio = _data_loader.cargar_tablas_observatorio
+simular_lote_en_vivo = _data_loader.simular_lote_en_vivo
 
 st.set_page_config(
     page_title="Observatorio PYME Colima · Sello TDL",
